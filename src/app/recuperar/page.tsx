@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import { recuperar } from "@/app/acciones/cuenta";
-import { Campo, Pagina, SinConexion } from "@/componentes/campos";
-import { Formulario } from "@/componentes/formulario";
+import { Suspense } from "react";
+import { SinConexion } from "@/componentes/campos";
+import { Espera } from "@/componentes/estados";
 import { conectado } from "@/lib/supabase/config";
+import { VistaRecuperar } from "@/vistas/recuperar";
 
 export const metadata: Metadata = { title: "Recuperar contraseña" };
 
-export default function Recuperar() {
+export default function Pagina() {
   if (!conectado) return <SinConexion />;
-  return (
-    <Pagina titulo="Recuperar contraseña" bajada="Te enviaremos un enlace para elegir una nueva.">
-      <Formulario accion={recuperar} botones={[{ texto: "Enviar enlace" }]}>
-        <Campo etiqueta="Correo" name="correo" type="email" autoComplete="email" required />
-      </Formulario>
-    </Pagina>
-  );
+  return <Suspense fallback={<Espera />}><VistaRecuperar /></Suspense>;
 }

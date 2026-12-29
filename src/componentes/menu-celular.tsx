@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 
 /** Secciones que no caben en la barra inferior del celular. */
 export function MenuCelular({ enlaces }: { enlaces: { href: string; texto: string }[] }) {
-  const ruta = usePathname();
+  const ruta = usePathname().replace(/\/$/, "");
   const menu = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {

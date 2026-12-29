@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const caja = "mt-1.5 block w-full rounded-xl border border-gris bg-hoja px-3 text-base font-normal placeholder:text-gris";
 
 type Comun = { etiqueta: string; ayuda?: string };
@@ -60,9 +62,9 @@ export function Pagina({ titulo, bajada, children }: { titulo: string; bajada?: 
 export function SinConexion() {
   return (
     <Pagina titulo="Muy pronto" bajada="Estamos preparando esta sección. Mientras tanto, puedes recorrer el archivo.">
-      <a href="/explorar" className="inline-block rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
+      <Link href="/explorar" className="inline-block rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
         Explorar fotos
-      </a>
+      </Link>
     </Pagina>
   );
 }

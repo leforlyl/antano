@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { avisarCambio } from "@/lib/cambios";
 import { empezarPartida, responderRonda, type Partida, type Respuesta } from "@/app/acciones/juego";
 
 const boton = "rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte disabled:opacity-60";
@@ -12,7 +12,6 @@ const FALLA = "No pudimos conectar con el juego. Revisa tu conexión e intenta d
 const comentario = (puntos: number) => (puntos === 100 ? "¡Exacto!" : puntos === 50 ? "¡Casi!" : "No era esa.");
 
 export function Juego({ children }: { children: React.ReactNode }) {
-  const router = useRouter();
   const [juego, setJuego] = useState<Partida | null>(null);
   const [indice, setIndice] = useState(0);
   // Nulo: la ronda se salto porque la foto dejo de estar disponible.
@@ -65,7 +64,7 @@ export function Juego({ children }: { children: React.ReactNode }) {
     setError("");
     setIndice(indice + 1);
     // Al terminar, se actualizan los puntajes que muestra la pagina.
-    if (juego && indice + 1 === juego.rondas.length) router.refresh();
+    if (juego && indice + 1 === juego.rondas.length) avisarCambio();
   };
 
   const aviso = error && <p role="alert" className="mt-5 border-l-4 border-aviso bg-hoja px-4 py-3">{error}</p>;

@@ -6,16 +6,16 @@ Sigue los pasos en orden. Cada uno termina con algo que puedes comprobar. Los no
 
 | Servicio | Para qué | Para partir | Cuándo pagar más |
 |---|---|---|---|
-| Vercel | Alojar el sitio | Gratis | US$20 al mes (Pro) si el uso es comercial o superas los límites |
+| GitHub Pages | Alojar el sitio | Gratis, con el código público | |
 | Supabase | Datos, cuentas y fotos | Gratis | Desde US$25 al mes (Pro) para tener respaldos y que no se pause |
 | NIC Chile | Dominio `.cl` | $9.990 al año | |
 | Resend | Enviar los correos de registro | Gratis, 100 correos al día | US$20 al mes |
 
 **Tres límites que conviene conocer:**
 
-- **Vercel gratis es solo para uso personal o no comercial.** Sus términos no dicen si recibir donaciones cuenta como comercial. Pregúntales antes de activar las donaciones, o usa Pro.
+- **El código queda a la vista.** GitHub Pages gratis exige un repositorio público. No lleva claves secretas ni datos de personas.
 - **Supabase gratis no hace respaldos automáticos y pausa el proyecto tras una semana sin actividad.** Incluye 1 GB para fotos. Recomiendo pasar a Pro antes de recibir fotos de otras personas, porque sin respaldo una pérdida sería definitiva.
-- **Vercel gratis prepara hasta 5.000 versiones de imágenes al mes.** Si se supera, las fotos nuevas no se ven hasta que se renueve el cupo.
+- **GitHub Pages tiene límites de tamaño y de uso, y no permite tiendas ni servicios comerciales.** Revisa sus condiciones antes de activar las donaciones: https://docs.github.com/es/pages/getting-started-with-github-pages/github-pages-limits
 
 ## Paso 1. Completar los textos legales
 
@@ -23,63 +23,49 @@ Hazlo antes de invitar a otras personas. Los textos son borradores y necesitan l
 
 - [ ] En `src/app/terminos/page.tsx`: nombre o razón social, RUT y domicilio.
 - [ ] En `src/app/privacidad/page.tsx`: responsable y contacto, país donde se guardan los datos (tu proyecto de Supabase está en São Paulo, Brasil) y plazos de conservación.
-- [ ] En esa misma página, agregar a Vercel y Resend entre los servicios que intervienen.
+- [ ] En esa misma página, agregar a Resend entre los servicios que intervienen.
 - [ ] En `src/componentes/legal.tsx`: quitar el aviso de borrador, solo después de la revisión.
 
 Si me pasas los datos en el chat, puedo hacer estos cambios.
 
-## Paso 2. Subir una versión de prueba
+## Paso 2. Publicar en GitHub
 
-El código está en GitHub, en el repositorio privado `antano`. Vercel lo toma desde ahí.
-
-1. Entra a https://vercel.com/signup, elige el plan **Hobby** y luego **Continue with GitHub**.
-2. Cuando GitHub pregunte a qué repositorios dar acceso, elige **Only select repositories** y marca solo `antano`.
-3. En https://vercel.com/new, busca `antano` y toca **Import**. No toques **Deploy** todavía.
-4. Abre **Environment Variables** y agrega estas tres:
+1. En https://github.com/leforlyl/antano, abre **Settings > Secrets and variables > Actions > Variables** y agrega estas dos con **New repository variable**:
 
    | Nombre | Valor |
    |---|---|
-   | `NEXT_PUBLIC_SUPABASE_URL` | El mismo de tu archivo `.env.local` |
-   | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | El mismo de `.env.local`. Empieza con `sb_publishable_` |
-   | `NEXT_PUBLIC_SITIO_URL` | La dirección que tendrá el sitio, por ejemplo `https://antano.vercel.app` |
+   | `SUPABASE_URL` | El de `NEXT_PUBLIC_SUPABASE_URL` en tu archivo `.env.local` |
+   | `SUPABASE_PUBLISHABLE_KEY` | El de `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Empieza con `sb_publishable_` |
 
-   Para ver los dos primeros:
+   Para verlos:
 
    ```powershell
    notepad C:\Antaño\.env.local
    ```
 
-   **Nunca pongas una clave que empiece con `sb_secret_`.**
+   **Nunca pongas una clave que empiece con `sb_secret_`.** La `sb_publishable_` sí puede quedar a la vista: los datos los protegen las reglas de Supabase.
 
-5. Toca **Deploy** y espera a que termine.
-6. Vercel muestra la dirección del sitio. Si no es la que escribiste en `NEXT_PUBLIC_SITIO_URL`, corrígela en **Settings > Environment Variables** y publica de nuevo: en **Deployments**, abre el menú de la última versión y elige **Redeploy**. **Cada vez que cambies una variable hay que hacer esto.**
+2. En **Settings > General**, al final, usa **Change visibility** para dejar el repositorio público.
+3. En **Settings > Pages**, en **Source**, elige **GitHub Actions**.
+4. En **Actions**, abre **Publicar el sitio** y toca **Run workflow**. Demora unos minutos.
 
-**Comprueba:** abre la dirección en tu teléfono. Deben verse el inicio, el mapa y el juego.
+**Comprueba:** abre https://leforlyl.github.io/antano en tu teléfono. Deben verse el inicio, el mapa y el juego.
 
 ## Paso 3. Avisar a Supabase de la nueva dirección
 
 1. En Supabase, abre **Authentication > URL Configuration**.
-2. En **Site URL**, pon la dirección de Vercel.
-3. En **Redirect URLs**, agrega la misma dirección terminada en `/**`, por ejemplo `https://antano.vercel.app/**`. Deja también la de `localhost` para seguir probando en tu computador.
+2. En **Site URL**, pon `https://leforlyl.github.io/antano`.
+3. En **Redirect URLs**, agrega la misma dirección terminada en `/**`, es decir `https://leforlyl.github.io/antano/**`. Deja también la de `localhost` para seguir probando en tu computador.
 
 **Comprueba:** ingresa con tu cuenta en el sitio publicado, sube una foto desde el teléfono y apruébala.
 
 ## Paso 4. Poner tu dominio
 
 1. Busca el nombre en https://www.nic.cl e inscríbelo. Queda a tu nombre cuando NIC Chile confirma el pago, y puede inscribirlo cualquier persona o empresa.
-2. En Vercel, abre **Settings > Domains** y agrega el dominio.
-3. NIC Chile no ofrece servicio de DNS, así que usa el de Vercel. En NIC Chile, modifica los datos del dominio y pon estos servidores:
-
-   ```
-   ns1.vercel-dns.com
-   ns2.vercel-dns.com
-   ```
-
-   Si el dominio ya tenía correo u otro servicio, no los cambies todavía: primero hay que copiar sus registros a Vercel.
-
-4. Espera a que Vercel marque el dominio como válido. Puede demorar.
-5. En Vercel, cambia `NEXT_PUBLIC_SITIO_URL` a `https://tudominio.cl` y publica de nuevo (paso 2, punto 6).
-6. En Supabase, repite el paso 3 con el dominio.
+2. NIC Chile no ofrece servicio de DNS, así que necesitas uno aparte, por ejemplo el plan gratis de Cloudflare. Ahí se crean los registros que pide GitHub: https://docs.github.com/es/pages/configuring-a-custom-domain-for-your-github-pages-site
+3. En GitHub, abre **Settings > Pages**, escribe el dominio en **Custom domain** y, cuando se pueda, marca **Enforce HTTPS**.
+4. En **Actions**, ejecuta de nuevo **Publicar el sitio**. Toma la dirección nueva solo.
+5. En Supabase, repite el paso 3 con el dominio.
 
 **Comprueba:** abre `https://tudominio.cl` y comparte una foto. El enlace debe usar tu dominio.
 
@@ -88,7 +74,7 @@ El código está en GitHub, en el repositorio privado `antano`. Vercel lo toma d
 Hoy Supabase solo envía correos a los miembros de tu proyecto, y dos por hora. **Sin este paso nadie más puede registrarse.** Necesitas el dominio del paso 4.
 
 1. Crea una cuenta en https://resend.com y agrega tu dominio.
-2. Resend mostrará unos registros DNS. Cópialos en Vercel, en la sección **Domains** de tu cuenta, dentro de tu dominio. Espera a que Resend lo marque como verificado.
+2. Resend mostrará unos registros DNS. Cópialos en el servicio de DNS que elegiste en el paso 4. Espera a que Resend lo marque como verificado.
 3. En Resend, crea una **API key** con permiso solo para enviar. No la pegues en el chat ni en ningún archivo.
 4. En Supabase, abre **Authentication > Email > SMTP Settings**, actívalo y completa:
 
@@ -140,7 +126,7 @@ Con esto, Supabase permite 30 correos por hora. Ese límite se puede subir despu
 ## Paso 7. Revisión final antes de difundirlo
 
 - [ ] Los textos legales están completos y revisados.
-- [ ] Activaste la verificación en dos pasos en Supabase, Vercel, Resend y tu correo.
+- [ ] Activaste la verificación en dos pasos en Supabase, GitHub, Resend y tu correo.
 - [ ] Decidiste si usarás Supabase Pro para tener respaldos.
 - [ ] En una ventana de incógnito, `/admin` pide ingresar.
 - [ ] Una foto enviada y sin aprobar no aparece en Explorar.
@@ -150,15 +136,18 @@ Con esto, Supabase permite 30 correos por hora. Ese límite se puede subir despu
 
 ## Después de publicar
 
-- **Cambios en el sitio:** pruébalos en tu computador y súbelos a la rama `main` de GitHub. Vercel publica cada cambio solo.
-- **Si algo sale mal:** en Vercel, abre **Deployments**, busca la versión anterior y vuelve a ella.
+- **Cambios en el sitio:** pruébalos en tu computador y súbelos a la rama `main`. GitHub publica cada cambio solo.
+- **Fotos nuevas:** se ven apenas las apruebas. La vista previa al compartirlas aparece después de la actualización automática de cada madrugada, o al tocar **Run workflow**.
+- **Fotos retiradas:** dejan de verse de inmediato, pero su título y descripción pueden seguir en el archivo publicado hasta la próxima actualización. Si es urgente, toca **Run workflow**.
+- **Si dejas de tocar el proyecto 60 días,** GitHub pausa la actualización automática. Se reactiva en **Actions**.
+- **Si algo sale mal:** en **Actions**, abre una publicación anterior que haya funcionado y elige **Re-run all jobs**.
 - **Tu computador y el sitio publicado usan la misma base de datos.** Lo que apruebes o borres en uno cambia en el otro.
 - **Mapas:** los servidores de OpenStreetMap son gratuitos, sin garantía, y pueden cortar el acceso si hay mucho uso. Advierten en especial a servicios comerciales o que piden donaciones. Si el sitio crece, contrata un proveedor de mapas.
-- **Donaciones:** `LEEME.md` explica cómo activarlas. En el sitio publicado, `DONACIONES_URL` se agrega en Vercel, no en `.env.local`.
+- **Donaciones:** `LEEME.md` explica cómo activarlas. En el sitio publicado, el enlace se agrega como variable `DONACIONES_URL` en GitHub, igual que en el paso 2.
 
 ## Fuentes
 
-- Vercel: [términos](https://vercel.com/legal/terms), [precios](https://vercel.com/pricing), [imágenes](https://vercel.com/docs/image-optimization/limits-and-pricing), [regiones](https://vercel.com/docs/regions), [publicar desde GitHub](https://vercel.com/docs/git), [servidores DNS](https://vercel.com/docs/domains/working-with-nameservers)
+- GitHub Pages: [límites](https://docs.github.com/es/pages/getting-started-with-github-pages/github-pages-limits), [dominio propio](https://docs.github.com/es/pages/configuring-a-custom-domain-for-your-github-pages-site)
 - Supabase: [precios](https://supabase.com/pricing), [correo](https://supabase.com/docs/guides/auth/auth-smtp), [salir a producción](https://supabase.com/docs/guides/deployment/going-into-prod)
 - NIC Chile: [tarifas](https://www.nic.cl/dominios/tarifas.html), [DNS](https://www.nic.cl/ayuda/faq/ins-05.html)
 - Resend: [precios](https://resend.com/pricing), [conexión con Supabase](https://resend.com/docs/send-with-supabase-smtp)

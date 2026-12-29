@@ -24,6 +24,7 @@ await db.exec(await readFile("supabase/1-estructura.sql", "utf8"));
 await db.exec(await readFile("supabase/2-ejemplos.sql", "utf8"));
 await db.exec(await readFile("supabase/3-etapa-4.sql", "utf8"));
 await db.exec(await readFile("supabase/4-albumes-ejemplo.sql", "utf8"));
+await db.exec(await readFile("supabase/5-ajuste-juego.sql", "utf8"));
 
 let fallas = 0;
 const ver = (bien, nombre, extra = "") => { if (!bien) fallas++; console.log(bien ? "  bien " : "  MAL  ", nombre, bien ? "" : extra); };
@@ -231,6 +232,14 @@ await db.query("delete from auth.users where id = $1", [ana]);
 ver((await db.query(una, [foto])).rows[0].aportante_id === null, "al borrar la cuenta, la foto queda sin nombre");
 const sinRls = (await db.query("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity")).rows;
 ver(sinRls.length === 0, "todas las tablas tienen reglas activas", JSON.stringify(sinRls));
+
+// La respuesta correcta debe poder salir en cualquiera de las cuatro opciones.
+const lugares = [0, 0, 0, 0];
+for (let i = 0; i < 80; i++) {
+  const { rows } = await db.query("select r->'opciones' as opciones, f.decada from jsonb_array_elements(public.elegir_rondas()) r join public.fotos f on f.id = (r->>'foto')::uuid");
+  for (const { opciones, decada } of rows) lugares[opciones.indexOf(decada)]++;
+}
+ver(lugares.every((n) => n > 60 && n < 140), "juego: la correcta cambia de lugar", lugares.join(", "));
 
 console.log(fallas ? `\n${fallas} pruebas fallaron` : "\nTodas las pruebas pasaron");
 process.exit(fallas ? 1 : 0);

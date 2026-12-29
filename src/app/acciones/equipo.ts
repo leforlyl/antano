@@ -1,10 +1,9 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import sharp from "sharp";
+import { avisarCambio } from "@/lib/cambios";
+import { LADO_LIVIANA, rutaLiviana } from "@/lib/cargador";
+import { redibujar } from "@/lib/imagen";
 import type { Resultado } from "@/lib/opciones";
-import { clienteServidor, obtenerSesion } from "@/lib/supabase/servidor";
+import { obtenerSesion } from "@/lib/sesion";
+import { cliente } from "@/lib/supabase/cliente";
 import { leerDatosFoto } from "@/lib/validar";
 
 const SIN_PERMISO = { error: "No tienes permiso para esta acción." };
@@ -22,21 +21,20 @@ export async function guardarFoto(_: Resultado, datos: FormData): Promise<Result
   const id = String(datos.get("foto"));
   const { foto, error } = leerDatosFoto(datos);
   if (error) return { error };
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const guardado = await supabase.from("fotos").update(foto).eq("id", id);
   if (guardado.error) return explicar(guardado.error);
   if (datos.get("boton") === "publicar") {
     const publicado = await publicar(id);
     if (publicado.error) return publicado;
-    revalidatePath("/", "layout");
-    redirect("/admin?aviso=publicada");
+ return { ir: "/admin?aviso=publicada" };
   }
-  revalidatePath("/", "layout");
+  avisarCambio();
   return { ok: "Cambios guardados." };
 }
 
 async function publicar(id: string): Promise<Resultado> {
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const { data: foto } = await supabase.from("fotos").select("ruta, estado").eq("id", id).maybeSingle();
   if (!foto || foto.estado === "aprobada") return { error: "La foto ya estaba publicada o no existe." };
   const original = await supabase.storage.from("pendientes").download(foto.ruta);
@@ -44,25 +42,27 @@ async function publicar(id: string): Promise<Resultado> {
 
   // Se vuelve a crear el archivo: esto elimina GPS y otros datos ocultos
   // aunque alguien haya subido la imagen sin pasar por nuestro formulario.
-  let limpia;
+  let grande, liviana;
   try {
-    limpia = await sharp(Buffer.from(await original.data.arrayBuffer()), { limitInputPixels: 60_000_000 })
-      .rotate()
-      .resize({ width: 3000, height: 3000, fit: "inside", withoutEnlargement: true })
-      .jpeg({ quality: 88 })
-      .toBuffer({ resolveWithObject: true });
+    grande = await redibujar(original.data, 3000, 0.88);
+    liviana = await redibujar(grande.archivo, LADO_LIVIANA, 0.8);
   } catch {
     return { error: "El archivo está dañado o no es una imagen válida. Recházala y pide otra copia." };
   }
-  const ruta = `${id}-${crypto.randomUUID().slice(0, 8)}.jpg`;
+  const ruta = `${id}-${crypto.randomUUID().slice(0, 8)}-g.jpg`;
+  const rutas = [ruta, rutaLiviana(ruta)];
   const publico = supabase.storage.from("fotos");
-  const subida = await publico.upload(ruta, limpia.data, { contentType: "image/jpeg", cacheControl: "3600" });
-  if (subida.error) return explicar(subida.error);
-  const { error } = await supabase.rpc("publicar_foto", {
-    p_foto: id, p_ruta: ruta, p_ancho: limpia.info.width, p_alto: limpia.info.height,
-  });
+  const opciones = { contentType: "image/jpeg", cacheControl: "3600" };
+  for (const [i, imagen] of [grande, liviana].entries()) {
+    const subida = await publico.upload(rutas[i], imagen.archivo, opciones);
+    if (subida.error) {
+      await publico.remove(rutas);
+      return explicar(subida.error);
+    }
+  }
+  const { error } = await supabase.rpc("publicar_foto", { p_foto: id, p_ruta: ruta, p_ancho: grande.ancho, p_alto: grande.alto });
   if (error) {
-    await publico.remove([ruta]);
+    await publico.remove(rutas);
     return explicar(error);
   }
   await supabase.storage.from("pendientes").remove([foto.ruta]);
@@ -71,19 +71,18 @@ async function publicar(id: string): Promise<Resultado> {
 
 export async function rechazarFoto(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!(await autorizado())) return SIN_PERMISO;
-  const { error } = await (await clienteServidor()).rpc("rechazar_foto", {
+  const { error } = await cliente().rpc("rechazar_foto", {
     p_foto: String(datos.get("foto")), p_motivo: String(datos.get("motivo") ?? ""),
   });
   if (error) return explicar(error);
-  revalidatePath("/", "layout");
-  redirect("/admin?aviso=rechazada");
+ return { ir: "/admin?aviso=rechazada" };
 }
 
 /** Guarda una copia privada, cambia el estado y borra el archivo publico. */
 export async function retirarFoto(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!(await autorizado())) return SIN_PERMISO;
   const id = String(datos.get("foto"));
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const { data: foto } = await supabase.from("fotos").select("ruta, estado, licencia").eq("id", id).maybeSingle();
   if (!foto || foto.estado !== "aprobada") return { error: "La foto no está publicada." };
   if (foto.licencia === "ejemplo") return { error: "Las imágenes de ejemplo se quitan desde Supabase. Mira la guía." };
@@ -99,32 +98,32 @@ export async function retirarFoto(_: Resultado, datos: FormData): Promise<Result
     await privado.remove([ruta]);
     return explicar(error);
   }
-  const borrado = await publico.remove([foto.ruta]);
-  revalidatePath("/", "layout");
+  const borrado = await publico.remove([...new Set([foto.ruta, rutaLiviana(foto.ruta)])]);
+  avisarCambio();
   if (borrado.error) {
     console.error(`[Supabase] quedo un archivo publico sin borrar: fotos/${foto.ruta}`);
     return { error: `La ficha se retiró, pero falta borrar el archivo "${foto.ruta}" en Supabase, sección Storage, carpeta fotos.` };
   }
-  redirect("/admin?aviso=retirada");
+ return { ir: "/admin?aviso=retirada" };
 }
 
 export async function ocultarComentario(datos: FormData) {
   if (!(await autorizado())) return;
-  const { error } = await (await clienteServidor())
+  const { error } = await cliente()
     .from("comentarios")
     .update({ oculto: datos.get("oculto") === "si" })
     .eq("id", Number(datos.get("comentario")));
   if (error) explicar(error);
-  revalidatePath("/", "layout");
+  avisarCambio();
 }
 
 export async function resolver(datos: FormData) {
   if (!(await autorizado())) return;
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const id = Number(datos.get("id"));
   const { error } = datos.get("tabla") === "reportes"
     ? await supabase.from("reportes").update({ estado: "resuelto" }).eq("id", id)
     : await supabase.from("solicitudes_retiro").update({ estado: "resuelta" }).eq("id", id);
   if (error) explicar(error);
-  revalidatePath("/admin");
+  avisarCambio();
 }

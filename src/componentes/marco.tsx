@@ -1,8 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { conectado, DONACIONES_URL } from "@/lib/supabase/config";
-import { obtenerSesion } from "@/lib/supabase/servidor";
 import { EnlaceMenu } from "./enlace-menu";
 import { MenuCelular } from "./menu-celular";
+import { useSesion } from "./sesion";
 
 const SECCIONES = conectado
   ? [{ href: "/albumes", texto: "Álbumes" }, { href: "/comunidad", texto: "Comunidad" }, { href: "/juego", texto: "Juego" }]
@@ -24,8 +26,8 @@ function Logo() {
   );
 }
 
-export async function Encabezado() {
-  const sesion = await obtenerSesion();
+export function Encabezado() {
+  const { sesion } = useSesion();
   return (
     <header className="z-[1200] lg:sticky lg:top-0 lg:bg-fondo/75 lg:backdrop-blur-lg">
       <div className="mx-auto flex max-w-[86rem] items-center justify-between px-4 py-4 sm:px-6">
@@ -54,8 +56,8 @@ const iconos = {
   subir: "M12 16V4M7 9l5-5 5 5M4 15v5h16v-5",
 };
 
-export async function BarraInferior() {
-  const sesion = await obtenerSesion();
+export function BarraInferior() {
+  const { sesion } = useSesion();
   const enlaces = [
     { href: "/", texto: "Inicio", icono: iconos.inicio },
     { href: "/explorar", texto: "Explorar", icono: iconos.explorar },

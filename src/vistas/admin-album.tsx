@@ -1,14 +1,19 @@
+"use client";
+
+import Form from "next/form";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { borrarAlbum, guardarAlbum } from "@/app/acciones/albumes";
 import { Area, Campo, Casilla } from "@/componentes/campos";
+import { NoEncontrada } from "@/componentes/estados";
+import { SoloEquipo } from "@/componentes/sesion";
 import { BotonesAlbum } from "@/componentes/fila-album";
 import { Formulario } from "@/componentes/formulario";
 import { Miniatura } from "@/componentes/miniatura";
 import { textoFotos } from "@/componentes/tarjeta-album";
 import { albumPorId, fotosDeAlbum } from "@/lib/albumes";
-import { exigirEquipo } from "@/lib/equipo";
-import { numero, uno } from "@/lib/filtros-url";
+import { useCarga } from "@/lib/carga";
+import { numero } from "@/lib/filtros-url";
 import { buscarFotos } from "@/lib/fotos";
 import { textoAnio, type Foto } from "@/lib/tipos";
 
@@ -27,16 +32,28 @@ function Fila({ foto, children }: { foto: Foto; children: React.ReactNode }) {
   );
 }
 
-export default async function EditarAlbum({ params, searchParams }: PageProps<"/admin/albumes/[id]">) {
-  const { id } = await params;
-  await exigirEquipo(`/admin/albumes/${id}`);
+async function leer(id: string, q: string, pagina?: number) {
   const album = await albumPorId(id);
-  if (!album) notFound();
-  const consulta = await searchParams;
-  const q = uno(consulta.q) ?? "";
-  const [fotos, resultado] = await Promise.all([fotosDeAlbum(id), buscarFotos({ q, pagina: numero(uno(consulta.pagina)) })]);
+  if (!album) return null;
+  const [fotos, resultado] = await Promise.all([fotosDeAlbum(id), buscarFotos({ q, pagina })]);
+  return { album, fotos, resultado };
+}
+
+export function VistaAdminAlbum() {
+  const id = useSearchParams().get("id") ?? "";
+  return <SoloEquipo volver={`/admin/album?id=${id}`}><Contenido key={id} id={id} /></SoloEquipo>;
+}
+
+function Contenido({ id }: { id: string }) {
+  const consulta = useSearchParams();
+  const q = consulta.get("q")?.trim() ?? "";
+  const nPagina = numero(consulta.get("pagina") ?? undefined);
+  const { datos } = useCarga(`album:${id}:${q}:${nPagina ?? 1}`, () => leer(id, q, nPagina));
+  if (datos === undefined) return <p role="status" className="text-gris">Cargando…</p>;
+  if (!datos) return <NoEncontrada />;
+  const { album, fotos, resultado } = datos;
   const incluidas = new Set(fotos.map((foto) => foto.id));
-  const pagina = (n: number) => `/admin/albumes/${id}?${new URLSearchParams({ q, pagina: String(n) })}#agregar`;
+  const pagina = (n: number) => `/admin/album?${new URLSearchParams({ id, q, pagina: String(n) })}#agregar`;
 
   return (
     <>
@@ -82,7 +99,8 @@ export default async function EditarAlbum({ params, searchParams }: PageProps<"/
 
       <section id="agregar" className="mt-12">
         <h2 className="text-2xl">Agregar fotos</h2>
-        <form action={`/admin/albumes/${id}#agregar`} role="search" className="mt-4 flex max-w-xl">
+        <Form action="/admin/album" scroll={false} role="search" className="mt-4 flex max-w-xl">
+          <input type="hidden" name="id" value={id} />
           <input
             type="search"
             name="q"
@@ -92,7 +110,7 @@ export default async function EditarAlbum({ params, searchParams }: PageProps<"/
             className="h-12 w-full min-w-0 rounded-l-xl border border-r-0 border-gris bg-hoja px-3 text-base placeholder:text-gris"
           />
           <button className="rounded-r-xl bg-trazo px-5 font-semibold text-hoja hover:bg-trazo-fuerte">Buscar</button>
-        </form>
+        </Form>
         {!resultado.total && <p className="mt-4 text-gris">No hay fotos publicadas con esa búsqueda.</p>}
         <ul className="mt-2">
           {resultado.fotos.map((foto) => (

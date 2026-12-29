@@ -12,7 +12,7 @@ export function TablaPuntajes({ puntajes: { mejores, propio } }: { puntajes: Pun
           {mejores.map((persona) => (
             <li key={persona.usuario} className="flex items-baseline gap-4 border-b border-linea py-3">
               <span className="w-8 shrink-0 text-lg font-bold">{persona.puesto}</span>
-              <Link href={`/u/${persona.usuario}`} className="min-w-0 flex-1 break-words font-semibold hover:underline">{persona.nombre}</Link>
+              <Link href={`/u?de=${persona.usuario}`} className="min-w-0 flex-1 break-words font-semibold hover:underline">{persona.nombre}</Link>
               <span className="shrink-0">{cifra(persona.puntos)} puntos</span>
             </li>
           ))}

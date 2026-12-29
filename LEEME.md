@@ -56,12 +56,14 @@ Cada persona puede sumar puntos en 10 partidas al día. Después puede seguir ju
 La página `/donaciones` está oculta para el público hasta que tengas un enlace de pago.
 
 1. Crea el enlace en la plataforma que elijas. Debe comenzar con `https://`.
-2. Abre `.env.local` y agrega una línea: `DONACIONES_URL=` seguida del enlace, sin espacios.
+2. Abre `.env.local` y agrega una línea: `NEXT_PUBLIC_DONACIONES_URL=` seguida del enlace, sin espacios. En el sitio publicado, agrégala como variable en GitHub (paso 2 de `GUIA-PUBLICAR.md`).
 3. Detén el sitio con `Ctrl + C` y vuelve a iniciarlo. "Donaciones" aparecerá en el pie de página y en el menú del celular.
 
 ## Pruebas automáticas
 
 Las reglas de acceso se prueban con `npm.cmd run probar:reglas`. No necesita conexión y no toca tus datos.
+
+Para ver el sitio tal como quedará publicado, ejecuta `npm.cmd run build` y después `npm.cmd run ver`.
 
 ## Estado
 
@@ -76,9 +78,11 @@ Sigue `GUIA-PUBLICAR.md`.
 
 ## Dónde está cada cosa
 
-- `src/app`: páginas.
+- `src/app`: direcciones del sitio.
+- `src/vistas`: contenido de cada página. Lee los datos desde el navegador.
 - `src/componentes`: piezas que se repiten (menú, galería, visor).
 - `src/lib/fotos.ts`: único lugar desde donde se leen las fotos. Usa Supabase si hay claves en `.env.local`; si no, las imágenes de ejemplo.
 - `src/app/acciones`: lo que ocurre al enviar cada formulario.
 - `supabase`: tablas, reglas de acceso y ejemplos.
+- `.github/workflows/publicar.yml`: publica el sitio en GitHub Pages.
 - `scripts/generar-ejemplos.mjs`: dibuja las 20 imágenes de ejemplo. Son ilustraciones propias, no fotografías reales.

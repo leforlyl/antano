@@ -1,8 +1,6 @@
-"use server";
-
 import { TIPOS_SOLICITUD, type Resultado } from "@/lib/opciones";
 import { conectado } from "@/lib/supabase/config";
-import { clienteServidor } from "@/lib/supabase/servidor";
+import { cliente } from "@/lib/supabase/cliente";
 
 export async function solicitarRetiro(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!conectado) return { error: "El formulario todavía no está disponible." };
@@ -16,7 +14,7 @@ export async function solicitarRetiro(_: Resultado, datos: FormData): Promise<Re
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(solicitud.correo) || solicitud.correo.length > 200) return { error: "Revisa el correo." };
   if (solicitud.mensaje.length < 10 || solicitud.mensaje.length > 3000) return { error: "Cuéntanos un poco más, en 10 a 3.000 caracteres." };
   if (solicitud.foto.length > 300) return { error: "El código o enlace de la foto es muy largo." };
-  const { error } = await (await clienteServidor()).from("solicitudes_retiro").insert(solicitud);
+  const { error } = await cliente().from("solicitudes_retiro").insert(solicitud);
   if (error) {
     console.error(`[Supabase] solicitud: ${error.message}`);
     return { error: error.code === "P0001" ? error.message : "No pudimos enviar la solicitud. Intenta de nuevo." };

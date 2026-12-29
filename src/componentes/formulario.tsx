@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { Resultado } from "@/lib/opciones";
 
@@ -22,6 +23,11 @@ export const estiloBoton = {
 export function Formulario({ accion, botones, limpiar, className = "grid gap-5", children }: Props) {
   const [estado, enviar, enviando] = useActionState(accion, {});
   const formulario = useRef<HTMLFormElement>(null);
+
+  const router = useRouter();
+  useEffect(() => {
+    if (estado.ir) router.push(estado.ir);
+  }, [estado, router]);
 
   useEffect(() => {
     if (limpiar && estado.ok) formulario.current?.reset();

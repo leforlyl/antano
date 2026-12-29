@@ -1,6 +1,5 @@
-import "server-only";
 import { urlPublica } from "./fotos";
-import { clienteServidor } from "./supabase/servidor";
+import { cliente } from "./supabase/cliente";
 
 type Archivo = { ruta: string; estado: string; licencia: string };
 
@@ -11,7 +10,7 @@ export async function direcciones(fotos: Archivo[]): Promise<Map<string, string>
   );
   const privadas = fotos.filter((f) => f.estado !== "aprobada").map((f) => f.ruta);
   if (privadas.length) {
-    const { data } = await (await clienteServidor()).storage.from("pendientes").createSignedUrls(privadas, 3600);
+    const { data } = await cliente().storage.from("pendientes").createSignedUrls(privadas, 3600);
     for (const { path, signedUrl } of data ?? []) if (path && signedUrl) resultado.set(path, signedUrl);
   }
   return resultado;

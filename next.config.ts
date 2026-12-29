@@ -1,32 +1,18 @@
 import type { NextConfig } from "next";
 
-const supabase = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, "");
+// La carpeta del sitio sale de su direccion: https://cuenta.github.io/antano usa "/antano".
+const sitio = process.env.NEXT_PUBLIC_SITIO_URL?.trim() || "http://localhost:3000";
+const carpeta = new URL(sitio).pathname.replace(/\/+$/, "");
 
+/** Sitio fijo para GitHub Pages: no hay servidor, los datos se leen desde el navegador. */
 const nextConfig: NextConfig = {
-  images: {
-    // Solo se aceptan imagenes del almacen publico de este proyecto.
-    remotePatterns: supabase ? [new URL(`${supabase}/storage/v1/object/public/fotos/**`)] : [],
-  },
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-        ],
-      },
-    ];
-  },
+  output: "export",
+  basePath: carpeta || undefined,
+  trailingSlash: true,
   turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
   },
+  images: { loader: "custom", loaderFile: "./src/lib/cargador.ts" },
 };
 
 export default nextConfig;

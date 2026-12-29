@@ -36,4 +36,9 @@ export const ESTADOS: Record<string, string> = {
 };
 
 /** Resultado que las acciones devuelven a los formularios. */
-export type Resultado = { error?: string; ok?: string };
+export type Resultado = {
+  error?: string;
+  ok?: string;
+  /** Pagina a la que hay que pasar. */
+  ir?: string;
+};

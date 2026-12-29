@@ -1,32 +1,40 @@
+"use client";
+
 import Link from "next/link";
 import { ocultarComentario } from "@/app/acciones/equipo";
 import { alternarMeGusta, borrarComentario, comentar, reportar } from "@/app/acciones/fotos";
+import { useCarga } from "@/lib/carga";
 import { MOTIVOS_REPORTE } from "@/lib/opciones";
-import { clienteServidor, obtenerSesion } from "@/lib/supabase/servidor";
+import { cliente } from "@/lib/supabase/cliente";
 import type { Foto } from "@/lib/tipos";
 import { Area, Seleccion } from "./campos";
 import { Formulario } from "./formulario";
+import { useSesion } from "./sesion";
 
 const enlace = "text-trazo underline underline-offset-4";
 
-export async function MeGusta({ foto }: { foto: Foto }) {
-  const sesion = await obtenerSesion();
-  let marcada = false;
-  if (sesion) {
-    const { data } = await (await clienteServidor()).from("me_gusta").select("foto_id").eq("foto_id", foto.id).eq("usuario_id", sesion.id).maybeSingle();
-    marcada = Boolean(data);
-  }
+export function MeGusta({ foto }: { foto: Foto }) {
+  const { sesion } = useSesion();
+  const { datos: marcada = false } = useCarga(`me-gusta:${foto.id}:${sesion?.id}`, async () => {
+    if (!sesion) return false;
+    const { data } = await cliente().from("me_gusta").select("foto_id").eq("foto_id", foto.id).eq("usuario_id", sesion.id).maybeSingle();
+    return Boolean(data);
+  });
+  const estilo = `flex items-center gap-2 rounded-xl border border-trazo px-5 py-3 font-semibold ${marcada ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`;
+  const contenido = (
+    <>
+      <svg viewBox="0 0 24 24" className="size-5" fill={marcada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true">
+        <path d="M12 20S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500 4.700 4.700 0 0 1 21 8.500C21 14.500 12 20 12 20z" />
+      </svg>
+      Me gusta{foto.meGusta > 0 && <span>{foto.meGusta}</span>}
+    </>
+  );
+  if (!sesion) return <Link href={`/ingresar?volver=${encodeURIComponent(`/foto/${foto.slug}`)}`} className={estilo}>{contenido}</Link>;
   return (
     <form action={alternarMeGusta}>
       <input type="hidden" name="foto" value={foto.id} />
-      <input type="hidden" name="volver" value={`/foto/${foto.slug}`} />
       <input type="hidden" name="marcada" value={marcada ? "si" : "no"} />
-      <button aria-pressed={marcada} className={`flex items-center gap-2 rounded-xl border border-trazo px-5 py-3 font-semibold ${marcada ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`}>
-        <svg viewBox="0 0 24 24" className="size-5" fill={marcada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M12 20S3 14.500 3 8.500A4.700 4.700 0 0 1 12 6.500 4.700 4.700 0 0 1 21 8.500C21 14.500 12 20 12 20z" />
-        </svg>
-        Me gusta{foto.meGusta > 0 && <span>{foto.meGusta}</span>}
-      </button>
+      <button aria-pressed={marcada} className={estilo}>{contenido}</button>
     </form>
   );
 }
@@ -47,8 +55,9 @@ function Reporte({ foto, comentario, texto }: { foto: string; comentario?: numbe
   );
 }
 
-export async function ReportarFoto({ foto }: { foto: Foto }) {
-  if (await obtenerSesion()) return <Reporte foto={foto.id} texto="Reportar un problema" />;
+export function ReportarFoto({ foto }: { foto: Foto }) {
+  const { sesion } = useSesion();
+  if (sesion) return <Reporte foto={foto.id} texto="Reportar un problema" />;
   return (
     <p className="py-2 text-sm">
       <Link href={`/retiro?foto=${foto.codigo}`} className={enlace}>Pedir el retiro de esta foto</Link>
@@ -58,26 +67,31 @@ export async function ReportarFoto({ foto }: { foto: Foto }) {
 
 const fecha = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" });
 
-export async function Comentarios({ foto }: { foto: Foto }) {
-  const sesion = await obtenerSesion();
-  const { data, error } = await (await clienteServidor())
+async function leerComentarios(foto: string) {
+  const { data, error } = await cliente()
     .from("comentarios")
     .select("id, texto, oculto, creado_en, usuario_id, perfiles!comentarios_usuario_id_fkey(nombre, usuario)")
-    .eq("foto_id", foto.id)
+    .eq("foto_id", foto)
     .order("creado_en")
     .limit(200)
     .overrideTypes<{ id: number; texto: string; oculto: boolean; creado_en: string; usuario_id: string; perfiles: { nombre: string; usuario: string } }[], { merge: false }>();
   if (error) console.error(`[Supabase] comentarios: ${error.message}`);
+  return data ?? [];
+}
+
+export function Comentarios({ foto }: { foto: Foto }) {
+  const { sesion } = useSesion();
+  const { datos: data } = useCarga(`comentarios:${foto.id}:${sesion?.id}`, () => leerComentarios(foto.id));
 
   return (
     <section className="mt-12 max-w-2xl" aria-labelledby="comentarios">
       <h2 id="comentarios" className="text-2xl">Comentarios</h2>
-      {!data?.length && <p className="mt-3 text-gris">Aún no hay comentarios. ¿Reconoces el lugar o a alguien?</p>}
+      {data?.length === 0 && <p className="mt-3 text-gris">Aún no hay comentarios. ¿Reconoces el lugar o a alguien?</p>}
       <ul className="mt-2">
         {data?.map((comentario) => (
           <li key={comentario.id} className="border-b border-linea py-4">
             <p className="text-sm text-gris">
-              <Link href={`/u/${comentario.perfiles.usuario}`} className="font-semibold text-tinta hover:underline">{comentario.perfiles.nombre}</Link>
+              <Link href={`/u?de=${comentario.perfiles.usuario}`} className="font-semibold text-tinta hover:underline">{comentario.perfiles.nombre}</Link>
               {", "}{fecha.format(new Date(comentario.creado_en))}
               {comentario.oculto && " (oculto por el equipo)"}
             </p>

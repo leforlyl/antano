@@ -100,7 +100,7 @@ export function Visor({ src, titulo, ancho, alto }: Props) {
           alt={titulo}
           width={ancho}
           height={alto}
-          sizes="(min-width: 72rem) 1104px, 100vw"
+          unoptimized
           preload
           className="max-h-[72dvh] w-auto max-w-full object-contain"
         />

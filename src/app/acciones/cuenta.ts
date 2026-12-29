@@ -1,10 +1,8 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { avisarCambio } from "@/lib/cambios";
 import type { Resultado } from "@/lib/opciones";
 import { conectado, SITIO_URL } from "@/lib/supabase/config";
-import { clienteServidor, obtenerSesion, rutaSegura } from "@/lib/supabase/servidor";
+import { obtenerSesion } from "@/lib/sesion";
+import { cliente } from "@/lib/supabase/cliente";
 
 const texto = (datos: FormData, campo: string) => String(datos.get(campo) ?? "").trim();
 const SIN_CONEXION = { error: "Las cuentas todavía no están disponibles." };
@@ -34,42 +32,43 @@ export async function registrar(_: Resultado, datos: FormData): Promise<Resultad
   if (nombre.length < 2 || nombre.length > 60) return { error: "Escribe un nombre de 2 a 60 letras." };
   if (clave.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
   if (!datos.get("acepta")) return { error: "Debes aceptar los términos y la política de privacidad." };
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const { data, error } = await supabase.auth.signUp({
     email: texto(datos, "correo"),
     password: clave,
-    options: { data: { nombre }, emailRedirectTo: `${SITIO_URL}/auth/confirmar` },
+    options: { data: { nombre }, emailRedirectTo: `${SITIO_URL}/auth/confirmar/` },
   });
   if (error) return explicar(error);
+  // Al quedar con sesion, la pagina de registro lleva al perfil.
   if (data.session) {
-    revalidatePath("/", "layout");
-    redirect("/perfil");
+    avisarCambio();
+    return {};
   }
   return { ok: "Te enviamos un correo. Abre el enlace en este mismo navegador para activar tu cuenta." };
 }
 
 export async function ingresar(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!conectado) return SIN_CONEXION;
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const { error } = await supabase.auth.signInWithPassword({
     email: texto(datos, "correo"),
     password: String(datos.get("clave") ?? ""),
   });
   if (error) return explicar(error);
-  revalidatePath("/", "layout");
-  redirect(rutaSegura(datos.get("volver")));
+  // La pagina de ingreso lleva a donde se iba.
+  avisarCambio();
+  return {};
 }
 
 export async function salir() {
-  if (conectado) await (await clienteServidor()).auth.signOut({ scope: "local" });
-  revalidatePath("/", "layout");
-  redirect("/");
+  if (conectado) await cliente().auth.signOut({ scope: "local" });
+  avisarCambio();
 }
 
 export async function recuperar(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!conectado) return SIN_CONEXION;
-  const { error } = await (await clienteServidor()).auth.resetPasswordForEmail(texto(datos, "correo"), {
-    redirectTo: `${SITIO_URL}/auth/confirmar?volver=/clave-nueva`,
+  const { error } = await cliente().auth.resetPasswordForEmail(texto(datos, "correo"), {
+    redirectTo: `${SITIO_URL}/auth/confirmar/?volver=/clave-nueva`,
   });
   if (error) return explicar(error);
   return { ok: "Si ese correo tiene una cuenta, recibirás un enlace. Ábrelo en este mismo navegador." };
@@ -79,7 +78,7 @@ export async function cambiarClave(_: Resultado, datos: FormData): Promise<Resul
   if (!(await obtenerSesion())) return { error: "El enlace venció. Pide uno nuevo." };
   const clave = String(datos.get("clave") ?? "");
   if (clave.length < 8) return { error: "La contraseña debe tener al menos 8 caracteres." };
-  const { error } = await (await clienteServidor()).auth.updateUser({ password: clave });
+  const { error } = await cliente().auth.updateUser({ password: clave });
   if (error) return explicar(error);
   return { ok: "Tu contraseña quedó cambiada." };
 }
@@ -91,8 +90,8 @@ export async function guardarPerfil(_: Resultado, datos: FormData): Promise<Resu
   const biografia = texto(datos, "biografia");
   if (nombre.length < 2 || nombre.length > 60) return { error: "Escribe un nombre de 2 a 60 letras." };
   if (biografia.length > 500) return { error: "La presentación puede tener hasta 500 caracteres." };
-  const { error } = await (await clienteServidor()).from("perfiles").update({ nombre, biografia }).eq("id", sesion.id);
+  const { error } = await cliente().from("perfiles").update({ nombre, biografia }).eq("id", sesion.id);
   if (error) return explicar(error);
-  revalidatePath("/perfil");
+  avisarCambio();
   return { ok: "Cambios guardados." };
 }

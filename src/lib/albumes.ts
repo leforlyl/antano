@@ -1,7 +1,5 @@
-import "server-only";
-import { cache } from "react";
 import { aFoto, CAMPOS, revisar, urlPublica } from "./fotos";
-import { clienteServidor } from "./supabase/servidor";
+import { cliente } from "./supabase/cliente";
 import type { Foto } from "./tipos";
 
 export type Album = { id: string; slug: string; titulo: string; descripcion: string; publicado: boolean };
@@ -9,7 +7,7 @@ export type AlbumConPortada = Album & { cantidad: number; portada: string | null
 
 /** Albumes con fotos publicadas. Con "todos", el equipo ve ademas borradores y vacios. */
 export async function listarAlbumes(todos = false): Promise<AlbumConPortada[]> {
-  const filas = revisar(await (await clienteServidor()).rpc("lista_albumes", { p_todos: todos }), "leer los álbumes");
+  const filas = revisar(await cliente().rpc("lista_albumes", { p_todos: todos }), "leer los álbumes");
   return filas.map(({ ruta, licencia, ...album }: Album & { cantidad: number; ruta: string | null; licencia: string }) => ({
     ...album,
     portada: ruta && urlPublica(ruta, licencia),
@@ -19,17 +17,17 @@ export async function listarAlbumes(todos = false): Promise<AlbumConPortada[]> {
 const CAMPOS_ALBUM = "id, slug, titulo, descripcion, publicado";
 
 /** El equipo puede abrir borradores; las reglas de la base los ocultan al resto. */
-export const obtenerAlbum = cache(async (slug: string): Promise<Album | null> =>
-  revisar(await (await clienteServidor()).from("albumes").select(CAMPOS_ALBUM).eq("slug", slug).maybeSingle(), "leer el álbum"));
+export const obtenerAlbum = async (slug: string): Promise<Album | null> =>
+  revisar(await cliente().from("albumes").select(CAMPOS_ALBUM).eq("slug", slug).maybeSingle(), "leer el álbum");
 
 export async function albumPorId(id: string): Promise<Album | null> {
   // Un id mal escrito produce un error de la base: tambien es "no encontrado".
-  return (await (await clienteServidor()).from("albumes").select(CAMPOS_ALBUM).eq("id", id).maybeSingle()).data;
+  return (await cliente().from("albumes").select(CAMPOS_ALBUM).eq("id", id).maybeSingle()).data;
 }
 
 export async function fotosDeAlbum(id: string): Promise<Foto[]> {
   const filas = revisar(
-    await (await clienteServidor())
+    await cliente()
       .from("album_fotos")
       .select(`posicion, fotos!inner(${CAMPOS})` as "*")
       .eq("album_id", id)
@@ -42,7 +40,7 @@ export async function fotosDeAlbum(id: string): Promise<Foto[]> {
 }
 
 export async function albumesDeFoto(fotoId: string) {
-  const { data, error } = await (await clienteServidor())
+  const { data, error } = await cliente()
     .from("album_fotos")
     .select("albumes!inner(slug, titulo)")
     .eq("foto_id", fotoId)

@@ -1,10 +1,9 @@
 // Unico punto de lectura de las fotos publicas. Con Supabase conectado lee la base
 // de datos; sin claves, usa las imagenes de ejemplo.
-import "server-only";
 import ejemplos from "./ejemplos.json";
 import { nombreLicencia } from "./opciones";
-import { conectado, SUPABASE_URL } from "./supabase/config";
-import { clienteServidor } from "./supabase/servidor";
+import { CARPETA, conectado, SUPABASE_URL } from "./supabase/config";
+import { cliente } from "./supabase/cliente";
 import { textoAnio, type Filtros, type Foto, type FotoMapa } from "./tipos";
 
 export const FOTOS_POR_PAGINA = 12;
@@ -27,6 +26,7 @@ const porFecha = (a: Foto, b: Foto) => b.publicada.localeCompare(a.publicada) ||
 const muestra: Foto[] = ejemplos
   .map(({ id, ...foto }) => ({
     ...foto,
+    imagen: CARPETA + foto.imagen,
     id,
     codigo: id,
     ciudadNombre: CIUDADES_EJEMPLO[foto.ciudad],
@@ -41,7 +41,7 @@ const muestra: Foto[] = ejemplos
 export const CAMPOS = "*, ciudades(nombre), perfiles!fotos_aportante_id_fkey(nombre, usuario)";
 
 export function urlPublica(ruta: string, licencia: string) {
-  return licencia === "ejemplo" ? ruta : `${SUPABASE_URL}/storage/v1/object/public/fotos/${ruta}`;
+  return licencia === "ejemplo" ? CARPETA + ruta : `${SUPABASE_URL}/storage/v1/object/public/fotos/${ruta}`;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -75,7 +75,7 @@ export function aFoto(fila: any): Foto {
   };
 }
 
-/** Convierte los errores de la base en uno solo, con detalle en la consola del servidor. */
+/** Convierte los errores de la base en uno solo, con detalle en la consola. */
 export function revisar<T>(respuesta: { data: T; error: { message: string } | null }, accion: string): T {
   if (respuesta.error) {
     console.error(`[Supabase] ${accion}: ${respuesta.error.message}`);
@@ -84,7 +84,7 @@ export function revisar<T>(respuesta: { data: T; error: { message: string } | nu
   return respuesta.data;
 }
 
-type Cliente = Awaited<ReturnType<typeof clienteServidor>>;
+type Cliente = ReturnType<typeof cliente>;
 // No es async a proposito: esperar una consulta de Supabase la ejecuta de inmediato.
 const publicadas = (supabase: Cliente) => supabase.from("fotos").select(CAMPOS).eq("estado", "aprobada");
 
@@ -136,7 +136,7 @@ export async function buscarFotos(filtros: Filtros = {}) {
     return { fotos: encontradas.slice(inicio, inicio + FOTOS_POR_PAGINA), total: encontradas.length, pagina, paginas };
   }
 
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const conteo = await filtrarBase(supabase, filtros, "id", { head: true });
   revisar(conteo, "contar las fotos");
   const total = conteo.count ?? 0;
@@ -175,7 +175,7 @@ export async function fotosMapa(filtros: Filtros): Promise<{ fotos: FotoMapa[]; 
     const fotos = encontradas.filter((foto) => foto.lat !== null && foto.lng !== null).map(aFotoMapa);
     return { fotos, ubicadas: fotos.length, sinLugar: encontradas.length - fotos.length };
   }
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const campos = "slug, titulo, anio_desde, anio_hasta, aproximado, ciudad, lat, lng, ruta, licencia, estado, ciudades(nombre)";
   const tanda = (inicio: number) =>
     filtrarBase(supabase, filtros, campos, { head: false })
@@ -193,15 +193,29 @@ export async function fotosMapa(filtros: Filtros): Promise<{ fotos: FotoMapa[]; 
 
 export async function obtenerFoto(slug: string): Promise<Foto | null> {
   if (!conectado) return muestra.find((foto) => foto.slug === slug) ?? null;
-  const fila = revisar(await publicadas(await clienteServidor()).eq("slug", slug).maybeSingle(), "leer la foto");
+  const fila = revisar(await publicadas(cliente()).eq("slug", slug).maybeSingle(), "leer la foto");
   return fila ? aFoto(fila) : null;
+}
+
+/** Direcciones de todas las fotos publicadas, para dejar lista la pagina de cada una. */
+export async function todosLosSlugs(): Promise<string[]> {
+  if (!conectado) return muestra.map((foto) => foto.slug);
+  const slugs: string[] = [];
+  for (;;) {
+    const filas: { slug: string }[] = revisar(
+      await cliente().from("fotos").select("slug").eq("estado", "aprobada").order("id").range(slugs.length, slugs.length + TANDA - 1),
+      "leer las direcciones de las fotos",
+    ) ?? [];
+    slugs.push(...filas.map((fila) => fila.slug));
+    if (filas.length < TANDA) return slugs;
+  }
 }
 
 /** La foto con mas "me gusta"; si hay empate, la mas reciente. */
 export async function fotoDestacada(): Promise<Foto | null> {
   if (!conectado) return obtenerFoto("muelle-y-cerros-valparaiso");
   const filas = revisar(
-    await publicadas(await clienteServidor()).order("me_gusta", { ascending: false }).order("publicada_en", { ascending: false }).limit(1),
+    await publicadas(cliente()).order("me_gusta", { ascending: false }).order("publicada_en", { ascending: false }).limit(1),
     "leer la foto destacada",
   );
   return filas?.[0] ? aFoto(filas[0]) : null;
@@ -215,7 +229,7 @@ export async function fotosVecinas(foto: Foto): Promise<{ anterior: Vecina; sigu
     const i = muestra.findIndex((otra) => otra.id === foto.id);
     return { anterior: muestra[i - 1] ?? null, siguiente: muestra[i + 1] ?? null };
   }
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const base = () => supabase.from("fotos").select("slug").eq("estado", "aprobada").limit(1);
   const [antes, despues] = await Promise.all([
     base().gt("publicada_en", foto.publicada).order("publicada_en", { ascending: true }),
@@ -228,7 +242,7 @@ export async function fotosVecinas(foto: Foto): Promise<{ anterior: Vecina; sigu
 export async function fotosRelacionadas(foto: Foto, cantidad = 4): Promise<Foto[]> {
   let candidatas = muestra;
   if (conectado) {
-    const supabase = await clienteServidor();
+    const supabase = cliente();
     const [ciudad, etiquetas] = await Promise.all([
       publicadas(supabase).eq("ciudad", foto.ciudad).order("publicada_en", { ascending: false }).limit(30),
       publicadas(supabase).overlaps("etiquetas", foto.etiquetas).order("publicada_en", { ascending: false }).limit(30),
@@ -255,7 +269,7 @@ type Resumen = {
 /** Totales para los accesos del inicio y los filtros. */
 export async function resumenArchivo(): Promise<Resumen> {
   if (conectado) {
-    const r = revisar(await (await clienteServidor()).rpc("resumen_archivo"), "leer el resumen");
+    const r = revisar(await cliente().rpc("resumen_archivo"), "leer el resumen");
     return {
       ciudades: r.ciudades,
       decadas: r.decadas.map((d: { decada: number; cantidad: number; ruta: string; licencia: string }) => ({

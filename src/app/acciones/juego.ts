@@ -1,8 +1,7 @@
-"use server";
-
 import { aFoto, CAMPOS, urlPublica } from "@/lib/fotos";
 import { conectado } from "@/lib/supabase/config";
-import { clienteServidor, obtenerSesion } from "@/lib/supabase/servidor";
+import { obtenerSesion } from "@/lib/sesion";
+import { cliente } from "@/lib/supabase/cliente";
 import { textoAnio } from "@/lib/tipos";
 
 export type Ronda = { foto: string; imagen: string; ancho: number; alto: number; ciudad: string; opciones: number[] };
@@ -21,7 +20,7 @@ function explicar(error: { code?: string; message: string }) {
 export async function empezarPartida(): Promise<Partida | { error: string }> {
   if (!conectado) return { error: ERROR };
   const conCuenta = Boolean(await obtenerSesion());
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const { data, error } = conCuenta ? await supabase.rpc("iniciar_partida") : await supabase.rpc("elegir_rondas");
   if (error) return explicar(error);
   const filas: (Omit<Ronda, "imagen"> & { ruta: string; licencia: string })[] = conCuenta ? data.rondas : data;
@@ -35,7 +34,7 @@ export async function empezarPartida(): Promise<Partida | { error: string }> {
 
 export async function responderRonda(partida: string | null, foto: string, decada: number): Promise<Respuesta | { error: string }> {
   if (!conectado || typeof foto !== "string" || !Number.isInteger(decada)) return { error: ERROR };
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const calificada = partida
     ? await supabase.rpc("responder_ronda", { p_partida: String(partida), p_foto: foto, p_decada: decada })
     : await supabase.rpc("calificar", { p_foto: foto, p_decada: decada });

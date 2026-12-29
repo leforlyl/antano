@@ -1,0 +1,54 @@
+name: Publicar el sitio
+
+on:
+  push:
+    branches: [main]
+  # Cada madrugada: agrega las paginas de las fotos nuevas y quita las retiradas.
+  schedule:
+    - cron: "17 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacion.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Revisar las variables
+        run: |
+          if [ -z "$URL" ] || [ -z "$CLAVE" ]; then
+            echo "::error::Faltan las variables SUPABASE_URL o SUPABASE_PUBLISHABLE_KEY. Mira el paso 2 de GUIA-PUBLICAR.md"
+            exit 1
+          fi
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          CLAVE: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          NEXT_PUBLIC_DONACIONES_URL: ${{ vars.DONACIONES_URL }}
+          NEXT_PUBLIC_SITIO_URL: ${{ steps.pages.outputs.base_url }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+      - id: publicacion
+        uses: actions/deploy-pages@v5

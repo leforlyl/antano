@@ -1,20 +1,13 @@
 import type { Metadata } from "next";
-import { cambiarClave } from "@/app/acciones/cuenta";
-import { Campo, Pagina, SinConexion } from "@/componentes/campos";
-import { Formulario } from "@/componentes/formulario";
+import { Suspense } from "react";
+import { SinConexion } from "@/componentes/campos";
+import { Espera } from "@/componentes/estados";
 import { conectado } from "@/lib/supabase/config";
-import { exigirSesion } from "@/lib/supabase/servidor";
+import { VistaClaveNueva } from "@/vistas/clave-nueva";
 
 export const metadata: Metadata = { title: "Nueva contraseña" };
 
-export default async function ClaveNueva() {
+export default function Pagina() {
   if (!conectado) return <SinConexion />;
-  await exigirSesion("/clave-nueva");
-  return (
-    <Pagina titulo="Elige una contraseña nueva">
-      <Formulario accion={cambiarClave} botones={[{ texto: "Guardar contraseña" }]} limpiar>
-        <Campo etiqueta="Contraseña nueva" ayuda="Al menos 8 caracteres." name="clave" type="password" autoComplete="new-password" minLength={8} required />
-      </Formulario>
-    </Pagina>
-  );
+  return <Suspense fallback={<Espera />}><VistaClaveNueva /></Suspense>;
 }

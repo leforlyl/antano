@@ -1,9 +1,7 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { avisarCambio } from "@/lib/cambios";
 import type { Resultado } from "@/lib/opciones";
-import { clienteServidor, obtenerSesion } from "@/lib/supabase/servidor";
+import { obtenerSesion } from "@/lib/sesion";
+import { cliente } from "@/lib/supabase/cliente";
 
 const SIN_PERMISO = { error: "No tienes permiso para esta acción." };
 const autorizado = async () => Boolean((await obtenerSesion())?.esEquipo);
@@ -27,10 +25,9 @@ export async function crearAlbum(_: Resultado, datos: FormData): Promise<Resulta
   if (!(await autorizado())) return SIN_PERMISO;
   const { titulo, descripcion, error } = leer(datos);
   if (error) return { error };
-  const creado = await (await clienteServidor()).rpc("crear_album", { p_titulo: titulo, p_descripcion: descripcion });
+  const creado = await cliente().rpc("crear_album", { p_titulo: titulo, p_descripcion: descripcion });
   if (creado.error) return explicar(creado.error);
-  revalidatePath("/admin/albumes");
-  redirect(`/admin/albumes/${creado.data}`);
+ return { ir: `/admin/album?id=${creado.data}` };
 }
 
 export async function guardarAlbum(_: Resultado, datos: FormData): Promise<Resultado> {
@@ -38,26 +35,25 @@ export async function guardarAlbum(_: Resultado, datos: FormData): Promise<Resul
   const { titulo, descripcion, error } = leer(datos);
   if (error) return { error };
   const publicado = datos.get("publicado") !== null;
-  const guardado = await (await clienteServidor())
+  const guardado = await cliente()
     .from("albumes").update({ titulo, descripcion, publicado }).eq("id", String(datos.get("album"))).select("id");
   if (guardado.error) return explicar(guardado.error);
   if (!guardado.data.length) return { error: "El álbum ya no existe." };
-  revalidatePath("/", "layout");
+  avisarCambio();
   return { ok: "Cambios guardados." };
 }
 
 export async function borrarAlbum(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!(await autorizado())) return SIN_PERMISO;
-  const { error } = await (await clienteServidor()).from("albumes").delete().eq("id", String(datos.get("album")));
+  const { error } = await cliente().from("albumes").delete().eq("id", String(datos.get("album")));
   if (error) return explicar(error);
-  revalidatePath("/", "layout");
-  redirect("/admin/albumes");
+ return { ir: "/admin/albumes" };
 }
 
 /** Botones de cada foto: agregar, quitar, antes o despues. */
 export async function cambiarFotoAlbum(_: Resultado, datos: FormData): Promise<Resultado> {
   if (!(await autorizado())) return SIN_PERMISO;
-  const supabase = await clienteServidor();
+  const supabase = cliente();
   const p_album = String(datos.get("album"));
   const p_foto = String(datos.get("foto"));
   const boton = datos.get("boton");
@@ -66,6 +62,6 @@ export async function cambiarFotoAlbum(_: Resultado, datos: FormData): Promise<R
     : boton === "quitar" ? await supabase.from("album_fotos").delete().eq("album_id", p_album).eq("foto_id", p_foto)
     : await supabase.rpc("mover_en_album", { p_album, p_foto, p_antes: boton === "antes" });
   if (error) return explicar(error);
-  revalidatePath("/", "layout");
+  avisarCambio();
   return {};
 }

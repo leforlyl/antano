@@ -1,31 +1,46 @@
+"use client";
+
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { guardarFoto, rechazarFoto, retirarFoto } from "@/app/acciones/equipo";
 import { Area } from "@/componentes/campos";
 import { DatosFoto } from "@/componentes/datos-foto";
+import { NoEncontrada } from "@/componentes/estados";
+import { SoloEquipo } from "@/componentes/sesion";
 import { Formulario } from "@/componentes/formulario";
+import { useCarga } from "@/lib/carga";
 import { listarCiudades } from "@/lib/ciudades";
-import { exigirEquipo } from "@/lib/equipo";
 import { aFoto, CAMPOS } from "@/lib/fotos";
 import { ESTADOS, PERMISOS } from "@/lib/opciones";
 import { direcciones } from "@/lib/privadas";
-import { clienteServidor } from "@/lib/supabase/servidor";
+import { cliente } from "@/lib/supabase/cliente";
 
 const fecha = new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeStyle: "short", timeZone: "America/Santiago" });
 
-export default async function RevisarFoto({ params }: PageProps<"/admin/foto/[id]">) {
-  const { id } = await params;
-  await exigirEquipo(`/admin/foto/${id}`);
-  const supabase = await clienteServidor();
+async function leer(id: string) {
+  const supabase = cliente();
   // Un id mal escrito produce un error de la base: tambien es "no encontrada".
   const { data: fila } = await supabase.from("fotos").select(CAMPOS).eq("id", id).maybeSingle();
-  if (!fila) notFound();
+  if (!fila) return null;
   const [permiso, revisiones, ciudades, imagenes] = await Promise.all([
     supabase.from("permisos_foto").select("tipo, version_terminos, aceptado_en").eq("foto_id", id).maybeSingle(),
     supabase.from("revisiones").select("id, accion, motivo, creada_en").eq("foto_id", id).order("creada_en", { ascending: false }),
     listarCiudades(),
     direcciones([fila as { ruta: string; estado: string; licencia: string }]),
   ]);
+  return { fila, permiso, revisiones, ciudades, imagenes };
+}
+
+export function VistaAdminFoto() {
+  const id = useSearchParams().get("id") ?? "";
+  return <SoloEquipo volver={`/admin/foto?id=${id}`}><Contenido key={id} id={id} /></SoloEquipo>;
+}
+
+function Contenido({ id }: { id: string }) {
+  const { datos } = useCarga(`foto:${id}`, () => leer(id));
+  if (datos === undefined) return <p role="status" className="text-gris">Cargando…</p>;
+  if (!datos) return <NoEncontrada />;
+  const { fila, permiso, revisiones, ciudades, imagenes } = datos;
   const foto = aFoto(fila);
   const { estado, licencia, ruta } = fila as { estado: string; licencia: string; ruta: string };
   const imagen = imagenes.get(ruta);

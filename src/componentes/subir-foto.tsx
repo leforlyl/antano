@@ -1,34 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { enviarFoto } from "@/app/acciones/fotos";
+import { redibujar, type ImagenLista } from "@/lib/imagen";
 import { PERMISOS } from "@/lib/opciones";
-import { clienteNavegador } from "@/lib/supabase/navegador";
+import { cliente } from "@/lib/supabase/cliente";
 import type { Ciudad } from "@/lib/tipos";
 import { Casilla, Seleccion } from "./campos";
 import { DatosFoto } from "./datos-foto";
 
-type Imagen = { archivo: Blob; url: string; ancho: number; alto: number };
-const LADO_MAXIMO = 3000;
-
-/** Endereza y reduce la imagen. Al redibujarla se pierden los datos ocultos, como el GPS. */
-async function preparar(original: File): Promise<Imagen> {
-  const mapa = await createImageBitmap(original, { imageOrientation: "from-image" });
-  const escala = Math.min(1, LADO_MAXIMO / Math.max(mapa.width, mapa.height));
-  const lienzo = document.createElement("canvas");
-  lienzo.width = Math.max(1, Math.round(mapa.width * escala));
-  lienzo.height = Math.max(1, Math.round(mapa.height * escala));
-  const dibujo = lienzo.getContext("2d")!;
-  dibujo.fillStyle = "#fff";
-  dibujo.fillRect(0, 0, lienzo.width, lienzo.height);
-  dibujo.imageSmoothingQuality = "high";
-  dibujo.drawImage(mapa, 0, 0, lienzo.width, lienzo.height);
-  mapa.close();
-  const archivo = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, "image/jpeg", 0.92));
-  if (!archivo) throw new Error("No se pudo preparar la imagen");
-  return { archivo, url: URL.createObjectURL(archivo), ancho: lienzo.width, alto: lienzo.height };
-}
+type Imagen = ImagenLista & { url: string };
 
 export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades: Ciudad[] }) {
   const router = useRouter();
@@ -47,7 +30,8 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
     if (archivo.size > 60 * 1024 * 1024) return setError("La imagen pesa más de 60 MB. Prueba con una más liviana.");
     setPaso("preparando");
     try {
-      const nueva = await preparar(archivo);
+      const lista = await redibujar(archivo, 3000, 0.92);
+      const nueva = { ...lista, url: URL.createObjectURL(lista.archivo) };
       if (Math.max(nueva.ancho, nueva.alto) < 500) {
         setError("La imagen es muy pequeña. Busca una versión de al menos 500 píxeles por lado.");
       } else setImagen(nueva);
@@ -64,7 +48,7 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
     const datos = new FormData(evento.currentTarget);
     setError("");
     setPaso("enviando");
-    const almacen = clienteNavegador().storage.from("pendientes");
+    const almacen = cliente().storage.from("pendientes");
     const ruta = `${usuarioId}/${crypto.randomUUID()}.jpg`;
     let subida = false;
     try {
@@ -107,7 +91,7 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
         <Seleccion etiqueta="¿Por qué puedes compartir esta foto?" name="permiso" vacio="Elige una opción" opciones={PERMISOS} defaultValue="" required />
         <Casilla name="acepta" required>
           Declaro que puedo compartir esta foto, que los datos son correctos según lo que sé, y autorizo a Antaño a publicarla
-          según los <a href="/terminos" target="_blank" className="font-semibold text-trazo underline underline-offset-4">términos de uso</a>.
+          según los <Link href="/terminos" target="_blank" className="font-semibold text-trazo underline underline-offset-4">términos de uso</Link>.
         </Casilla>
       </fieldset>
       <div role="status" className="empty:hidden">

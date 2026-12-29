@@ -19,9 +19,10 @@ export default function Privacidad() {
       { titulo: "Datos ocultos de las fotos", parrafos: ["Antes de publicar una foto eliminamos los datos que el archivo pueda traer, como la ubicación guardada por el celular. Solo se muestra el punto que tú marques en el mapa."] },
       { titulo: "Servicios que intervienen", parrafos: [
         "Supabase guarda la base de datos, las cuentas y las imágenes. [Completar: país donde se alojan].",
+        "GitHub aloja las páginas del sitio y recibe tu dirección IP cuando lo visitas.",
         "OpenStreetMap entrega los mapas. Al abrir uno, tu navegador se conecta a sus servidores y ellos reciben tu dirección IP.",
       ] },
-      { titulo: "Cookies", parrafos: ["Usamos solo las necesarias para mantener tu sesión abierta."] },
+      { titulo: "Cookies y datos en tu navegador", parrafos: ["Guardamos en tu navegador solo lo necesario para mantener tu sesión abierta y recordar la zona del mapa que estabas viendo."] },
       { titulo: "Tus derechos", parrafos: [
         <>Puedes pedir ver, corregir o eliminar tus datos con el <Link key="r" href="/retiro" className={enlace}>formulario de solicitudes</Link>. También puedes corregir tu nombre y presentación desde tu perfil.</>,
         "Conservamos tus datos mientras tengas la cuenta. [Completar: plazos para declaraciones de permiso y solicitudes].",

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { rutaLiviana } from "@/lib/cargador";
 
 type Props = { src: string; titulo: string; ancho: number; alto: number };
 type Vista = { zoom: number; x: number; y: number };
@@ -95,8 +96,9 @@ export function Visor({ src, titulo, ancho, alto }: Props) {
   return (
     <>
       <button type="button" onClick={abrir} className="copia pegada mx-auto w-fit max-w-full cursor-zoom-in" aria-label={`Ampliar la foto: ${titulo}`}>
+        {/* La liviana basta para este tamaño; la grande se pide al ampliar. */}
         <Image
-          src={src}
+          src={rutaLiviana(src)}
           alt={titulo}
           width={ancho}
           height={alto}
@@ -132,14 +134,14 @@ export function Visor({ src, titulo, ancho, alto }: Props) {
               onPointerCancel={soltar}
               onDoubleClick={(e) => (vista.zoom > 1 ? setVista(INICIAL) : ampliar(2.5, desdeCentro(e.clientX, e.clientY)))}
             >
-              {/* Archivo original, sin reducir, para ver los detalles. */}
+              {/* Version grande, para ver los detalles. La liviana se ve detras mientras carga. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={src}
                 alt={titulo}
                 draggable={false}
-                className="h-full w-full select-none object-contain"
-                style={{ transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.zoom})` }}
+                className="h-full w-full select-none bg-contain bg-center bg-no-repeat object-contain"
+                style={{ backgroundImage: `url("${rutaLiviana(src)}")`, transform: `translate(${vista.x}px, ${vista.y}px) scale(${vista.zoom})` }}
               />
             </div>
             <div className="absolute right-4 top-4 flex gap-2">

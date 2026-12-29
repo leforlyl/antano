@@ -30,28 +30,18 @@ Si me pasas los datos en el chat, puedo hacer estos cambios.
 
 ## Paso 2. Subir una versión de prueba
 
-1. Crea una cuenta en https://vercel.com con el plan **Hobby**.
-2. En PowerShell, entra a la carpeta:
+El código está en GitHub, en el repositorio privado `antano`. Vercel lo toma desde ahí.
 
-   ```powershell
-   cd C:\Antaño
-   ```
-
-3. Conecta la carpeta con Vercel:
-
-   ```powershell
-   npx.cmd vercel@latest link
-   ```
-
-   Se abrirá el navegador para que ingreses. Cuando pregunte por el nombre del proyecto, escribe `antano`, sin ñ. Si ya está ocupado, prueba con otro. En el resto, acepta lo que propone. Si ofrece conectar un repositorio de Git, responde que no.
-
-4. En la página de Vercel, abre el proyecto y entra a **Settings > Environment Variables**. Agrega estas tres para **Production**:
+1. Entra a https://vercel.com/signup, elige el plan **Hobby** y luego **Continue with GitHub**.
+2. Cuando GitHub pregunte a qué repositorios dar acceso, elige **Only select repositories** y marca solo `antano`.
+3. En https://vercel.com/new, busca `antano` y toca **Import**. No toques **Deploy** todavía.
+4. Abre **Environment Variables** y agrega estas tres:
 
    | Nombre | Valor |
    |---|---|
    | `NEXT_PUBLIC_SUPABASE_URL` | El mismo de tu archivo `.env.local` |
    | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | El mismo de `.env.local`. Empieza con `sb_publishable_` |
-   | `NEXT_PUBLIC_SITIO_URL` | La dirección del proyecto en Vercel, por ejemplo `https://antano.vercel.app` |
+   | `NEXT_PUBLIC_SITIO_URL` | La dirección que tendrá el sitio, por ejemplo `https://antano.vercel.app` |
 
    Para ver los dos primeros:
 
@@ -61,13 +51,8 @@ Si me pasas los datos en el chat, puedo hacer estos cambios.
 
    **Nunca pongas una clave que empiece con `sb_secret_`.**
 
-5. Publica:
-
-   ```powershell
-   npx.cmd vercel@latest --prod
-   ```
-
-6. Al terminar, muestra la dirección del sitio. Si no es la que escribiste en `NEXT_PUBLIC_SITIO_URL`, corrígela en Vercel y repite el paso 5. **Cada vez que cambies una variable hay que publicar de nuevo.**
+5. Toca **Deploy** y espera a que termine.
+6. Vercel muestra la dirección del sitio. Si no es la que escribiste en `NEXT_PUBLIC_SITIO_URL`, corrígela en **Settings > Environment Variables** y publica de nuevo: en **Deployments**, abre el menú de la última versión y elige **Redeploy**. **Cada vez que cambies una variable hay que hacer esto.**
 
 **Comprueba:** abre la dirección en tu teléfono. Deben verse el inicio, el mapa y el juego.
 
@@ -93,7 +78,7 @@ Si me pasas los datos en el chat, puedo hacer estos cambios.
    Si el dominio ya tenía correo u otro servicio, no los cambies todavía: primero hay que copiar sus registros a Vercel.
 
 4. Espera a que Vercel marque el dominio como válido. Puede demorar.
-5. En Vercel, cambia `NEXT_PUBLIC_SITIO_URL` a `https://tudominio.cl` y publica de nuevo (paso 2, punto 5).
+5. En Vercel, cambia `NEXT_PUBLIC_SITIO_URL` a `https://tudominio.cl` y publica de nuevo (paso 2, punto 6).
 6. En Supabase, repite el paso 3 con el dominio.
 
 **Comprueba:** abre `https://tudominio.cl` y comparte una foto. El enlace debe usar tu dominio.
@@ -165,7 +150,7 @@ Con esto, Supabase permite 30 correos por hora. Ese límite se puede subir despu
 
 ## Después de publicar
 
-- **Cambios en el sitio:** pruébalos en tu computador y publícalos con `npx.cmd vercel@latest --prod`.
+- **Cambios en el sitio:** pruébalos en tu computador y súbelos a la rama `main` de GitHub. Vercel publica cada cambio solo.
 - **Si algo sale mal:** en Vercel, abre **Deployments**, busca la versión anterior y vuelve a ella.
 - **Tu computador y el sitio publicado usan la misma base de datos.** Lo que apruebes o borres en uno cambia en el otro.
 - **Mapas:** los servidores de OpenStreetMap son gratuitos, sin garantía, y pueden cortar el acceso si hay mucho uso. Advierten en especial a servicios comerciales o que piden donaciones. Si el sitio crece, contrata un proveedor de mapas.
@@ -173,7 +158,7 @@ Con esto, Supabase permite 30 correos por hora. Ese límite se puede subir despu
 
 ## Fuentes
 
-- Vercel: [términos](https://vercel.com/legal/terms), [precios](https://vercel.com/pricing), [imágenes](https://vercel.com/docs/image-optimization/limits-and-pricing), [regiones](https://vercel.com/docs/regions), [publicar](https://vercel.com/docs/cli/deploy), [servidores DNS](https://vercel.com/docs/domains/working-with-nameservers)
+- Vercel: [términos](https://vercel.com/legal/terms), [precios](https://vercel.com/pricing), [imágenes](https://vercel.com/docs/image-optimization/limits-and-pricing), [regiones](https://vercel.com/docs/regions), [publicar desde GitHub](https://vercel.com/docs/git), [servidores DNS](https://vercel.com/docs/domains/working-with-nameservers)
 - Supabase: [precios](https://supabase.com/pricing), [correo](https://supabase.com/docs/guides/auth/auth-smtp), [salir a producción](https://supabase.com/docs/guides/deployment/going-into-prod)
 - NIC Chile: [tarifas](https://www.nic.cl/dominios/tarifas.html), [DNS](https://www.nic.cl/ayuda/faq/ins-05.html)
 - Resend: [precios](https://resend.com/pricing), [conexión con Supabase](https://resend.com/docs/send-with-supabase-smtp)

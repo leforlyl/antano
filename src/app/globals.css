@@ -1,24 +1,25 @@
 @import "tailwindcss";
 @source not "../../.claude";
 
-/* Las fotos mandan: fondo blanco, interfaz callada y un solo color de acento.
-   Los formularios y datos van en ".reverso", un panel gris muy claro. */
+/* Las fotos mandan: fondo calido y claro, interfaz callada y el rojo del copihue como acento.
+   Los formularios y datos van en ".reverso", un panel arena. */
 @theme {
-  --color-fondo: #ffffff;
-  --color-hoja: #f2f4f5;
-  --color-lomo: #131517;
-  --color-linea: #dde1e4;
-  --color-tinta: #15181a;
-  --color-gris: #596066;
-  --color-trazo: #15181a;
-  --color-trazo-fuerte: #363c41;
-  --color-acento: #0d6078;
-  --color-acento-fuerte: #094a5d;
-  --color-celeste: #b5dbe5;
+  --color-fondo: #fcf9f4;
+  --color-hoja: #f3ece1;
+  --color-lomo: #1d1612;
+  --color-linea: #e3d8c8;
+  --color-tinta: #2b201a;
+  --color-gris: #6b5a4d;
+  --color-trazo: #3a2a21;
+  --color-trazo-fuerte: #543f33;
+  --color-acento: #9a2338;
+  --color-acento-fuerte: #771828;
+  --color-miel: #f1d59b;
   --color-aviso: #b0301b;
   --color-aviso-fuerte: #852413;
   --color-copia: #ffffff;
   --font-sans: var(--fuente-texto), system-ui, sans-serif;
+  --font-titulo: var(--fuente-titulo), Georgia, serif;
   --text-3xl--line-height: 1.12;
   --text-4xl--line-height: 1.08;
   --text-5xl--line-height: 1.04;
@@ -37,8 +38,9 @@
   }
   h1,
   h2 {
-    font-weight: 680;
-    letter-spacing: -0.035em;
+    font-family: var(--font-titulo);
+    font-weight: 600;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   :focus-visible {
@@ -63,15 +65,15 @@
 
 @layer components {
   .reverso {
-    --color-fondo: #f2f4f5;
-    --color-hoja: #ffffff;
+    --color-fondo: #f3ece1;
+    --color-hoja: #fffdf9;
     background: var(--color-fondo);
     border-radius: 22px;
   }
 
   /* Material translucido para lo que flota sobre el contenido. */
   .vidrio {
-    background: rgb(255 255 255 / 0.72);
+    background: rgb(252 249 244 / 0.76);
     backdrop-filter: blur(22px) saturate(180%);
   }
 
@@ -105,20 +107,22 @@
     position: relative;
     display: block;
     height: 100%;
-    overflow: hidden;
-    border-radius: 22px;
+    /* Copia de papel: margen blanco, mas ancho abajo, con la fecha impresa. */
+    border: 10px solid #fffefb;
+    border-bottom-width: 2.9rem;
+    border-radius: 5px;
     background: var(--color-linea);
+    box-shadow: 0 1px 2px rgb(70 42 22 / 0.2), 0 16px 40px rgb(70 42 22 / 0.16);
   }
   .etiqueta {
     position: absolute;
-    bottom: 1rem;
+    top: 100%;
     left: 50%;
     translate: -50% 0;
-    padding: 0.6rem 1.1rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.8);
-    backdrop-filter: blur(18px) saturate(180%);
-    font-weight: 600;
+    line-height: 2.9rem;
+    color: var(--color-tinta);
+    font-family: var(--font-titulo);
+    font-weight: 500;
     white-space: nowrap;
   }
   .tira-minis {
@@ -175,7 +179,12 @@
     aspect-ratio: 16 / 10;
   }
   .viaje a {
-    border-radius: 28px;
+    border-width: 14px;
+    border-bottom-width: 3.4rem;
+  }
+  .etiqueta {
+    line-height: 3.4rem;
+    font-size: 1.125rem;
   }
   .estante > ul {
     gap: 1.25rem;
@@ -208,9 +217,8 @@
   }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .vidrio,
-  .etiqueta {
-    background: #ffffff;
+  .vidrio {
+    background: var(--color-fondo);
     backdrop-filter: none;
   }
   .vidrio {

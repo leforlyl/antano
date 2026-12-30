@@ -8,7 +8,7 @@ import { cargarMapa, CHILE } from "@/lib/mapa-base";
 type Punto = { lat: number; lng: number };
 type Props = { inicial?: Punto | null; centro?: Punto | null };
 
-const PIN = `<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39C8 28 2 22 2 14a13 13 0 0 1 26 0c0 8-6 14-13 25z" fill="#1f5f70" stroke="#ffffff" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#ffffff"/></svg>`;
+const PIN = `<svg viewBox="0 0 30 40" width="30" height="40"><path d="M15 39C8 28 2 22 2 14a13 13 0 0 1 26 0c0 8-6 14-13 25z" fill="#9a2338" stroke="#ffffff" stroke-width="2"/><circle cx="15" cy="14" r="5" fill="#ffffff"/></svg>`;
 
 /** Mapa para marcar un lugar. Entrega el punto en los campos ocultos lat y lng. */
 export function MapaPunto({ inicial = null, centro }: Props) {

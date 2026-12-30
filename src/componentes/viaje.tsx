@@ -16,7 +16,9 @@ function lugar(d: number): React.CSSProperties {
   const x = Math.sign(d) * (Math.min(lejos, 1) * PASO + Math.max(lejos - 1, 0) * 0.84) * 100;
   return {
     transform: `translateX(${x.toFixed(3)}%) scale(${(1 - 0.2 * Math.min(lejos, 1)).toFixed(4)})`,
-    opacity: Number((1 - 0.5 * Math.min(lejos, 1)).toFixed(3)),
+    opacity: Number((1 - 0.35 * Math.min(lejos, 1)).toFixed(3)),
+    // Las vecinas se ven sepia; al llegar al centro la foto recupera su tono.
+    filter: lejos < 0.01 ? "none" : `sepia(${(0.45 * Math.min(lejos, 1)).toFixed(3)})`,
     visibility: lejos > 4 ? "hidden" : "visible",
   };
 }
@@ -171,7 +173,7 @@ export function Viaje({ decadas, children }: { decadas: Decada[]; children: Reac
   return (
     <section className="overflow-x-clip pt-7 sm:pt-9" aria-label="Recorre las décadas">
       <div className="mx-auto max-w-[86rem] px-4 text-center sm:px-6">
-        <h1 className="text-[clamp(2.75rem,7.2vw,6rem)] leading-none tracking-[-0.045em]">
+        <h1 className="text-[clamp(2.75rem,7.2vw,6rem)] leading-none tracking-[-0.035em]">
           Así era Chile <span className="whitespace-nowrap">en <span className="tabular-nums text-acento">{actual.decada}</span></span>
         </h1>
         {children}

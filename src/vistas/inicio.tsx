@@ -29,7 +29,7 @@ export function VistaInicio({ inicial }: { inicial: Inicio }) {
     <>
       {decadas.length > 0 ? <Viaje key={decadas.map((d) => d.decada).join()} decadas={decadas}>{entrada}</Viaje> : (
         <section className="mx-auto max-w-[86rem] px-4 pt-12 text-center sm:px-6">
-          <h1 className="text-[clamp(2.75rem,7.2vw,6rem)] leading-none tracking-[-0.045em]">Así era Chile</h1>
+          <h1 className="text-[clamp(2.75rem,7.2vw,6rem)] leading-none tracking-[-0.035em]">Así era Chile</h1>
           {entrada}
         </section>
       )}
@@ -55,7 +55,7 @@ export function VistaInicio({ inicial }: { inicial: Inicio }) {
 
       {conectado && (
         <section className="mx-auto mt-24 max-w-[86rem] px-4 sm:mt-32 sm:px-6" aria-labelledby="juego">
-          <div className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-celeste px-6 pt-10 sm:px-12 lg:grid-cols-[1.1fr_1fr] lg:pt-0">
+          <div className="grid items-center gap-10 overflow-hidden rounded-[28px] bg-miel px-6 pt-10 sm:px-12 lg:grid-cols-[1.1fr_1fr] lg:pt-0">
             <div className="lg:py-20">
               <h2 id="juego" className="text-4xl sm:text-6xl sm:leading-none">¿Adivinas la década?</h2>
               <p className="mt-4 text-lg sm:text-xl">Mira cinco fotos y di de qué época son.</p>

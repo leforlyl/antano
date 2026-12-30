@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Archivo, Besley } from "next/font/google";
 import { VigilarSesion } from "@/componentes/sesion";
 import { SITIO_URL } from "@/lib/supabase/config";
 import { BarraInferior, Encabezado, Pie } from "@/componentes/marco";
 import "./globals.css";
 
+const titulo = Besley({ variable: "--fuente-titulo", subsets: ["latin"] });
 const texto = Archivo({ variable: "--fuente-texto", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -15,11 +16,11 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Antaño", locale: "es_CL", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#fcf9f4" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" className={`${texto.variable} antialiased`}>
+    <html lang="es-CL" className={`${texto.variable} ${titulo.variable} antialiased`}>
       <body className="flex min-h-dvh flex-col pb-24 font-sans lg:pb-0">
         <a href="#contenido" className="sr-only focus:not-sr-only focus:p-3">
           Saltar al contenido

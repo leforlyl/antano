@@ -1,16 +1,15 @@
 // Lo que necesita cada pagina publica. Se usa al publicar el sitio y otra vez en el navegador.
 import { albumesDeFoto, fotosDeAlbum, listarAlbumes, obtenerAlbum } from "./albumes";
-import { buscarFotos, fotoDestacada, fotosRelacionadas, fotosVecinas, obtenerFoto, resumenArchivo } from "./fotos";
+import { buscarFotos, fotosRelacionadas, fotosVecinas, obtenerFoto, resumenArchivo } from "./fotos";
 import { conectado } from "./supabase/config";
 
 export async function leerInicio() {
-  const [destacada, recientes, resumen, albumes] = await Promise.all([
-    fotoDestacada(),
+  const [recientes, resumen, albumes] = await Promise.all([
     buscarFotos(),
     resumenArchivo(),
     conectado ? listarAlbumes() : [],
   ]);
-  return { destacada, recientes, resumen, albumes };
+  return { recientes, resumen, albumes };
 }
 
 /** Nulo si la foto no existe o ya no esta publicada. */

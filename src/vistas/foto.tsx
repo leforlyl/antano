@@ -62,7 +62,7 @@ export function VistaFoto({ slug, inicial }: { slug: string; inicial?: Ficha }) 
                 <li key={etiqueta}>
                   <Link
                     href={`/explorar?etiqueta=${encodeURIComponent(etiqueta)}`}
-                    className="block rounded-xl border border-trazo px-3.5 py-2 text-trazo hover:bg-trazo hover:text-hoja"
+                    className="block rounded-full border border-trazo px-3.5 py-2 text-trazo hover:bg-trazo hover:text-hoja"
                   >
                     {etiqueta}
                   </Link>

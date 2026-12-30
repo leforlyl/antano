@@ -211,16 +211,6 @@ export async function todosLosSlugs(): Promise<string[]> {
   }
 }
 
-/** La foto con mas "me gusta"; si hay empate, la mas reciente. */
-export async function fotoDestacada(): Promise<Foto | null> {
-  if (!conectado) return obtenerFoto("muelle-y-cerros-valparaiso");
-  const filas = revisar(
-    await publicadas(cliente()).order("me_gusta", { ascending: false }).order("publicada_en", { ascending: false }).limit(1),
-    "leer la foto destacada",
-  );
-  return filas?.[0] ? aFoto(filas[0]) : null;
-}
-
 type Vecina = { slug: string } | null;
 
 /** Foto anterior y siguiente en orden de publicacion. */

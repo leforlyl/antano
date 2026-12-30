@@ -57,7 +57,7 @@ export function Formulario({ accion, botones, limpiar, className = "grid gap-5",
             name={valor ? "boton" : undefined}
             value={valor}
             disabled={enviando}
-            className={`rounded-xl px-6 py-3 font-semibold disabled:opacity-60 ${estiloBoton[tono]}`}
+            className={`rounded-full px-6 py-3 font-semibold disabled:opacity-60 ${estiloBoton[tono]}`}
           >
             {enviando ? "Un momento…" : texto}
           </button>

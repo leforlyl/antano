@@ -67,7 +67,7 @@ export function MapaPunto({ inicial = null, centro }: Props) {
 
   return (
     <div>
-      <div ref={caja} className="isolate h-80 w-full border border-gris bg-linea" aria-label="Mapa para marcar el lugar" />
+      <div ref={caja} className="isolate h-80 w-full overflow-hidden rounded-xl bg-linea" aria-label="Mapa para marcar el lugar" />
       <input type="hidden" name="lat" value={punto?.lat.toFixed(6) ?? ""} />
       <input type="hidden" name="lng" value={punto?.lng.toFixed(6) ?? ""} />
       <p className="mt-2 flex flex-wrap items-center gap-x-4 text-sm text-gris">

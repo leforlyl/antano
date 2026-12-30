@@ -27,7 +27,7 @@ export function Compartir({ titulo }: { titulo: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" onClick={compartir} className="rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
+      <button type="button" onClick={compartir} className="rounded-full bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
         Compartir
       </button>
       <span role="status" className="break-all text-gris">{mensaje}</span>

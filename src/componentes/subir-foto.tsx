@@ -77,7 +77,7 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
         {imagen ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imagen.url} alt="Vista previa de tu foto" className="max-h-[60dvh] w-full bg-lomo object-contain" />
+            <img src={imagen.url} alt="Vista previa de tu foto" className="max-h-[60dvh] w-full rounded-xl bg-linea object-contain" />
           </>
         ) : null}
         <label className="mt-3 flex min-h-14 cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-trazo bg-hoja px-4 py-4 text-center font-semibold text-trazo focus-within:outline-3 focus-within:outline-acento">
@@ -87,7 +87,7 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
       </div>
       <DatosFoto ciudades={ciudades} />
       <fieldset className="grid gap-4 border border-linea bg-hoja p-4 sm:p-5">
-        <legend className="px-1 font-mano text-xl">Permiso</legend>
+        <legend className="px-1 text-lg font-semibold">Permiso</legend>
         <Seleccion etiqueta="¿Por qué puedes compartir esta foto?" name="permiso" vacio="Elige una opción" opciones={PERMISOS} defaultValue="" required />
         <Casilla name="acepta" required>
           Declaro que puedo compartir esta foto, que los datos son correctos según lo que sé, y autorizo a Antaño a publicarla
@@ -97,7 +97,7 @@ export function SubirFoto({ usuarioId, ciudades }: { usuarioId: string; ciudades
       <div role="status" className="empty:hidden">
         {error && <p className="border-l-4 border-aviso bg-hoja px-4 py-3">{error}</p>}
       </div>
-      <button disabled={Boolean(paso)} className="rounded-xl bg-acento px-6 py-3.5 font-semibold text-hoja hover:bg-acento-fuerte disabled:opacity-60 sm:justify-self-start">
+      <button disabled={Boolean(paso)} className="rounded-full bg-acento px-6 py-3.5 font-semibold text-hoja hover:bg-acento-fuerte disabled:opacity-60 sm:justify-self-start">
         {paso === "enviando" ? "Enviando…" : "Enviar a revisión"}
       </button>
     </form>

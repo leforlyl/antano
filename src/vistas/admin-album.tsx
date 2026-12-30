@@ -99,7 +99,7 @@ function Contenido({ id }: { id: string }) {
 
       <section id="agregar" className="mt-12">
         <h2 className="text-2xl">Agregar fotos</h2>
-        <Form action="/admin/album" scroll={false} role="search" className="mt-4 flex max-w-xl">
+        <Form action="/admin/album" scroll={false} role="search" className="mt-4 flex h-12 max-w-xl rounded-xl border border-gris bg-hoja p-1 focus-within:outline-3 focus-within:outline-acento">
           <input type="hidden" name="id" value={id} />
           <input
             type="search"
@@ -107,9 +107,9 @@ function Contenido({ id }: { id: string }) {
             defaultValue={q}
             aria-label="Buscar fotos publicadas"
             placeholder="Título, ciudad o etiqueta"
-            className="h-12 w-full min-w-0 rounded-l-xl border border-r-0 border-gris bg-hoja px-3 text-base placeholder:text-gris"
+            className="w-full min-w-0 bg-transparent px-2.5 text-base outline-none placeholder:text-gris"
           />
-          <button className="rounded-r-xl bg-trazo px-5 font-semibold text-hoja hover:bg-trazo-fuerte">Buscar</button>
+          <button className="rounded-[9px] bg-trazo px-5 font-semibold text-hoja hover:bg-trazo-fuerte">Buscar</button>
         </Form>
         {!resultado.total && <p className="mt-4 text-gris">No hay fotos publicadas con esa búsqueda.</p>}
         <ul className="mt-2">

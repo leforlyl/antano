@@ -179,7 +179,7 @@ export function MapaFotos({ fotos, inicial }: Props) {
   };
 
   return (
-    <div className="relative isolate h-[62dvh] min-h-96 border border-gris bg-linea sm:h-[70dvh]">
+    <div className="relative isolate h-[62dvh] min-h-96 overflow-hidden rounded-[22px] bg-linea sm:h-[70dvh]">
       <div ref={caja} className="isolate h-full w-full" aria-label="Mapa de fotos" role="region" tabIndex={0} />
       {fallo && (
         <p role="alert" className="absolute inset-x-4 top-4 z-10 bg-hoja p-4">
@@ -192,7 +192,7 @@ export function MapaFotos({ fotos, inicial }: Props) {
           tabIndex={-1}
           aria-label={visibles.length === 1 ? "Foto elegida" : "Fotos en este lugar"}
           onKeyDown={(evento) => evento.key === "Escape" && cerrar()}
-          className="absolute inset-x-2 bottom-2 z-10 flex scroll-mb-20 scroll-mt-3 max-h-[60%] flex-col reverso shadow-[0_2px_14px_rgb(0_0_0/0.45)] sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-3 sm:max-h-[calc(100%-3rem)] sm:w-80"
+          className="absolute inset-x-2 bottom-2 z-10 flex scroll-mb-20 scroll-mt-3 max-h-[60%] flex-col reverso shadow-[0_8px_36px_rgb(0_0_0/0.25)] sm:inset-x-auto sm:bottom-auto sm:right-3 sm:top-3 sm:max-h-[calc(100%-3rem)] sm:w-80"
         >
           <div className="flex items-center justify-between border-b border-linea pl-4">
             <p className="font-medium">{visibles.length === 1 ? "1 foto aquí" : `${visibles.length} fotos aquí`}</p>

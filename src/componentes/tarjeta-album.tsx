@@ -6,12 +6,12 @@ export const textoFotos = (cantidad: number) => (cantidad === 1 ? "1 foto" : `${
 
 export function ListaAlbumes({ albumes }: { albumes: AlbumConPortada[] }) {
   return (
-    <ul className="grid gap-x-9 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {albumes.map((album) => (
         <li key={album.id}>
           <Link href={`/albumes/${album.slug}`} className="group block">
             {album.portada && (
-              <span className="copia pila">
+              <span className="copia">
               <Image
                 src={album.portada}
                 alt=""
@@ -22,7 +22,7 @@ export function ListaAlbumes({ albumes }: { albumes: AlbumConPortada[] }) {
               />
               </span>
             )}
-            <span className="mt-4 block break-words font-mano text-xl group-hover:underline">{album.titulo}</span>
+            <span className="mt-4 block break-words text-xl font-semibold tracking-[-0.02em]">{album.titulo}</span>
             <span className="block text-sm text-gris">{textoFotos(album.cantidad)}</span>
           </Link>
         </li>

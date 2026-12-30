@@ -1,5 +1,13 @@
 {
   "skills": {
+    "apple-design": {
+      "commit": "cb5618835c0eb929e635d496ce483f100d65d859",
+      "computedHash": "1e24c9e028398f5c387f677482b90e876cc8e3e667482e5ea97b48f5bbd90de5",
+      "installMode": "copy",
+      "skillPath": "skills/apple-design/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "brand-guidelines": {
       "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
       "computedHash": "10067cdd9be9cd5d97c741fc6e25830135afa0e11cc71e567b75763e26d08799",

@@ -28,11 +28,11 @@ export function MenuCelular({ enlaces }: { enlaces: { href: string; texto: strin
 
   return (
     <details ref={menu} className="relative lg:hidden">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl border border-trazo px-4 py-2 font-semibold text-trazo [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full bg-hoja px-4 py-2 font-semibold text-trazo [&::-webkit-details-marker]:hidden">
         <svg viewBox="0 0 20 20" className="size-4" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 5h16M2 10h16M2 15h16" /></svg>
         Menú
       </summary>
-      <nav aria-label="Más secciones" className="absolute right-0 top-full z-[1100] mt-2 w-60 reverso py-2 shadow-[0_4px_16px_rgb(0_0_0/0.45)]">
+      <nav aria-label="Más secciones" className="absolute right-0 top-full z-[1100] mt-2 w-64 origin-top-right rounded-[22px] bg-fondo py-2 shadow-[0_12px_44px_rgb(0_0_0/0.22)]">
         {enlaces.map(({ href, texto }) => (
           <Link
             key={href}

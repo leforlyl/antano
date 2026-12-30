@@ -62,7 +62,7 @@ export function Pagina({ titulo, bajada, children }: { titulo: string; bajada?: 
 export function SinConexion() {
   return (
     <Pagina titulo="Muy pronto" bajada="Estamos preparando esta sección. Mientras tanto, puedes recorrer el archivo.">
-      <Link href="/explorar" className="inline-block rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
+      <Link href="/explorar" className="inline-block rounded-full bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">
         Explorar fotos
       </Link>
     </Pagina>

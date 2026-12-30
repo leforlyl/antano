@@ -42,16 +42,16 @@ export function Filtros({ ruta = "/explorar", valores, ciudades, decadas, etique
     <Form action={ruta} role="search" className={`mt-5 grid gap-3 ${columnas}`}>
       <label className="col-span-full block text-sm font-medium lg:col-span-1">
         Buscar
-        <span className="mt-1 flex h-12">
+        <span className="mt-1 flex h-12 rounded-xl border border-gris bg-hoja p-1 focus-within:outline-3 focus-within:outline-acento">
           <input
             type="search"
             name="q"
             defaultValue={valores.q}
             maxLength={100}
             placeholder="Lugar o tema"
-            className="min-w-0 flex-1 rounded-l-xl border border-r-0 border-gris bg-hoja px-3 text-base font-normal placeholder:text-gris"
+            className="min-w-0 flex-1 bg-transparent px-2.5 text-base outline-none font-normal placeholder:text-gris"
           />
-          <button className="rounded-r-xl bg-trazo px-4 font-semibold text-hoja hover:bg-trazo-fuerte">Buscar</button>
+          <button className="rounded-[9px] bg-trazo px-4 font-semibold text-hoja hover:bg-trazo-fuerte">Buscar</button>
         </span>
       </label>
       <Lista nombre="ciudad" etiqueta="Ciudad" valor={valores.ciudad ?? ""} opciones={[{ valor: "", texto: "Todas" }, ...ciudades]} />

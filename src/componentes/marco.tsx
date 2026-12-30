@@ -15,13 +15,10 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Antaño, ir al inicio">
       <svg viewBox="0 0 40 40" className="size-9" aria-hidden="true">
-        <g transform="rotate(-4 20 20)">
-          <rect x="4" y="4" width="32" height="32" fill="var(--color-copia)" />
-          <path d="M12.500 29.500c.6-4 .7-8 .3-12.500M13 22.500c1.800-3.600 4.200-5.600 7-5.400 4.500.3 4.700 5.500 4.900 12.200M13.800 12.300c2-2.800 4.300-2.700 6.300-1.500s4 1.300 5.900-1.200" fill="none" stroke="#221f1c" strokeWidth="3.200" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M2 2h11L2 13zM38 2v11L27 2zM2 38V27l11 11zM38 38H27l11-11z" fill="var(--color-acento)" />
-        </g>
+        <rect width="40" height="40" rx="10" fill="var(--color-acento)" />
+        <path d="M12.500 29.500c.6-4 .7-8 .3-12.500M13 22.500c1.800-3.600 4.200-5.600 7-5.400 4.500.3 4.700 5.500 4.900 12.200M13.800 12.300c2-2.800 4.300-2.700 6.300-1.500s4 1.300 5.900-1.200" transform="translate(.6 -.4)" fill="none" stroke="#fff" strokeWidth="3.200" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <span className="font-mano text-3xl text-trazo">Antaño</span>
+      <span className="text-2xl font-bold tracking-[-0.04em]">Antaño</span>
     </Link>
   );
 }
@@ -29,8 +26,8 @@ function Logo() {
 export function Encabezado() {
   const { sesion } = useSesion();
   return (
-    <header className="z-[1200] lg:sticky lg:top-0 lg:bg-fondo/75 lg:backdrop-blur-lg">
-      <div className="mx-auto flex max-w-[86rem] items-center justify-between px-4 py-4 sm:px-6">
+    <header className="vidrio sticky top-0 z-[1200]">
+      <div className="mx-auto flex max-w-[86rem] items-center justify-between px-4 py-3 sm:px-6">
         <Logo />
         <MenuCelular enlaces={[...SECCIONES, ...DONAR, { href: "/retiro", texto: "Pedir retiro de una foto" }, ...(sesion?.esEquipo ? [{ href: "/admin", texto: "Administración" }] : [])]} />
         <nav aria-label="Principal" className="hidden items-center gap-6 lg:flex">
@@ -39,7 +36,7 @@ export function Encabezado() {
           {SECCIONES.map(({ href, texto }) => <EnlaceMenu key={href} href={href}>{texto}</EnlaceMenu>)}
           {sesion?.esEquipo && <EnlaceMenu href="/admin">Administración</EnlaceMenu>}
           {conectado && (sesion ? <EnlaceMenu href="/perfil">Mi perfil</EnlaceMenu> : <EnlaceMenu href="/ingresar">Ingresar</EnlaceMenu>)}
-          <Link href="/subir" className="rounded-xl bg-acento px-4 py-2.5 font-semibold text-hoja hover:bg-acento-fuerte">
+          <Link href="/subir" className="rounded-full bg-acento px-4 py-2.5 font-semibold text-hoja hover:bg-acento-fuerte">
             Sube tu foto
           </Link>
         </nav>
@@ -70,7 +67,7 @@ export function BarraInferior() {
   return (
     <nav
       aria-label="Principal"
-      className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-linea bg-hoja pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="vidrio fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 grid auto-cols-fr grid-flow-col rounded-full px-2 shadow-[0_8px_30px_rgb(0_0_0/0.16)] lg:hidden"
     >
       {enlaces.map((enlace) => (
         <EnlaceMenu key={enlace.href} href={enlace.href} vertical>
@@ -86,10 +83,10 @@ export function BarraInferior() {
 
 export function Pie() {
   return (
-    <footer className="mt-20 bg-lomo">
+    <footer className="mt-24 bg-hoja sm:mt-32">
       <div className="mx-auto flex max-w-[86rem] flex-col gap-3 px-4 py-10 sm:flex-row sm:items-end sm:justify-between sm:px-6">
         <div>
-          <p className="font-mano text-3xl">Antaño</p>
+          <p className="text-2xl font-bold tracking-[-0.04em]">Antaño</p>
           <p className="mt-1 max-w-sm text-gris">Archivo colaborativo de fotografías antiguas de Chile.</p>
         </div>
         <nav aria-label="Información" className="flex flex-col gap-x-6 sm:flex-row">

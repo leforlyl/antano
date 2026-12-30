@@ -23,7 +23,7 @@ export function VistaExplorar() {
   const { ciudades, decadas, etiquetas } = resumen;
 
   const enlacePagina = (pagina: number) => rutaConFiltros("/explorar", { ...filtros, pagina });
-  const estiloPagina = "rounded-xl border border-trazo px-5 py-3 font-semibold text-trazo hover:bg-trazo hover:text-hoja";
+  const estiloPagina = "rounded-full border border-trazo px-5 py-3 font-semibold text-trazo hover:bg-trazo hover:text-hoja";
 
   return (
     <div className="mx-auto max-w-[86rem] px-4 pt-8 sm:px-6" aria-busy={cargando}>

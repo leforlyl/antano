@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { avisarCambio } from "@/lib/cambios";
 import { empezarPartida, responderRonda, type Partida, type Respuesta } from "@/app/acciones/juego";
 
-const boton = "rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte disabled:opacity-60";
+const boton = "rounded-full bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte disabled:opacity-60";
 const enlace = "font-semibold text-trazo underline underline-offset-4";
 const FALLA = "No pudimos conectar con el juego. Revisa tu conexión e intenta de nuevo.";
 const comentario = (puntos: number) => (puntos === 100 ? "¡Exacto!" : puntos === 50 ? "¡Casi!" : "No era esa.");
@@ -125,7 +125,7 @@ export function Juego({ children }: { children: React.ReactNode }) {
         <p>Foto {indice + 1} de {juego.rondas.length}, {ronda.ciudad}</p>
         <p>{puntos} puntos</p>
       </div>
-      <div className="mt-3 flex h-[34dvh] items-center justify-center bg-lomo sm:h-[52dvh]">
+      <div className="mt-3 flex h-[34dvh] items-center justify-center overflow-hidden rounded-[22px] bg-hoja sm:h-[52dvh]">
         <Image
           key={ronda.foto}
           src={ronda.imagen}

@@ -91,11 +91,11 @@ export function Visor({ src, titulo, ancho, alto }: Props) {
   }
 
   const soltar = (e: React.PointerEvent) => dedos.current.delete(e.pointerId);
-  const boton = "grid size-12 place-items-center rounded-xl bg-hoja text-2xl text-tinta hover:bg-linea disabled:opacity-50";
+  const boton = "grid size-12 place-items-center rounded-full bg-hoja text-2xl text-tinta hover:bg-linea disabled:opacity-50";
 
   return (
     <>
-      <button type="button" onClick={abrir} className="copia pegada mx-auto w-fit max-w-full cursor-zoom-in" aria-label={`Ampliar la foto: ${titulo}`}>
+      <button type="button" onClick={abrir} className="copia mx-auto w-fit max-w-full cursor-zoom-in" aria-label={`Ampliar la foto: ${titulo}`}>
         {/* La liviana basta para este tamaño; la grande se pide al ampliar. */}
         <Image
           src={rutaLiviana(src)}
@@ -106,7 +106,7 @@ export function Visor({ src, titulo, ancho, alto }: Props) {
           preload
           className="max-h-[72dvh] w-auto max-w-full object-contain"
         />
-        <span className="absolute bottom-6 right-6 rounded-xl bg-hoja px-3 py-2 text-sm font-semibold text-tinta">Ampliar</span>
+        <span className="absolute bottom-4 right-4 rounded-full bg-white/80 px-4 py-2 text-sm font-semibold text-tinta backdrop-blur-lg">Ampliar</span>
       </button>
 
       <dialog

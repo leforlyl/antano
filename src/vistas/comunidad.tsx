@@ -26,7 +26,7 @@ export function VistaComunidad() {
                 <li key={persona.usuario} className="border-b border-linea">
                   <Link href={`/u?de=${persona.usuario}`} className="group flex items-center gap-4 py-4">
                     <span className="min-w-0 flex-1">
-                      <span className="block break-words font-mano text-xl group-hover:underline">{persona.nombre}</span>
+                      <span className="block break-words text-lg font-semibold group-hover:underline">{persona.nombre}</span>
                       <span className="block text-sm text-gris">{textoFotos(persona.cantidad)}</span>
                     </span>
                     <span className="flex shrink-0 gap-1.5">
@@ -48,7 +48,7 @@ export function VistaComunidad() {
         <section aria-labelledby="puntajes">
           <h2 id="puntajes" className="mb-3 text-2xl">Mejores puntajes del juego</h2>
           <TablaPuntajes puntajes={puntajes} />
-          <Link href="/juego" className="mt-5 inline-block rounded-xl bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">Jugar</Link>
+          <Link href="/juego" className="mt-5 inline-block rounded-full bg-trazo px-6 py-3 font-semibold text-hoja hover:bg-trazo-fuerte">Jugar</Link>
         </section>
       </div>
     </div>

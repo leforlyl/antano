@@ -15,7 +15,7 @@ function Contenido() {
     <Pagina titulo="Ayuda a mantener Antaño" bajada="Recorrer el archivo y aportar fotos es gratis. Si quieres apoyar el proyecto con dinero, puedes hacerlo aquí.">
       {DONACIONES_URL ? (
         <>
-          <a href={DONACIONES_URL} rel="noopener noreferrer" className="inline-block rounded-xl bg-acento px-6 py-3 font-semibold text-hoja hover:bg-acento-fuerte">
+          <a href={DONACIONES_URL} rel="noopener noreferrer" className="inline-block rounded-full bg-acento px-6 py-3 font-semibold text-hoja hover:bg-acento-fuerte">
             Donar
           </a>
           <p className="mt-4 text-gris">Irás a {new URL(DONACIONES_URL).hostname} para hacer el pago. Antaño no recibe ni guarda los datos de tu tarjeta.</p>

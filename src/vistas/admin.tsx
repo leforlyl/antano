@@ -44,7 +44,7 @@ function Resolver({ tabla, id }: { tabla: string; id: number }) {
     <form action={resolver}>
       <input type="hidden" name="tabla" value={tabla} />
       <input type="hidden" name="id" value={id} />
-      <button className="rounded-xl border border-trazo px-4 py-2 font-semibold text-trazo hover:bg-trazo hover:text-hoja">Marcar como resuelto</button>
+      <button className="rounded-full border border-trazo px-4 py-2 font-semibold text-trazo hover:bg-trazo hover:text-hoja">Marcar como resuelto</button>
     </form>
   );
 }
@@ -178,12 +178,12 @@ function Contenido() {
             key={clave}
             href={`/admin?ver=${clave}`}
             aria-current={actual === clave ? "page" : undefined}
-            className={`rounded-xl border border-trazo px-4 py-2 font-medium ${actual === clave ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`}
+            className={`rounded-full border border-trazo px-4 py-2 font-medium ${actual === clave ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`}
           >
             {texto}{totales[clave] ? ` (${totales[clave]})` : ""}
           </Link>
         ))}
-        <Link href="/admin/albumes" className="rounded-xl border border-trazo px-4 py-2 font-medium text-trazo hover:bg-hoja">Álbumes</Link>
+        <Link href="/admin/albumes" className="rounded-full border border-trazo px-4 py-2 font-medium text-trazo hover:bg-hoja">Álbumes</Link>
       </nav>
       {actual === "reportes" ? <Reportes /> : actual === "solicitudes" ? <Solicitudes /> : <Fotos key={actual} estado={actual} />}
     </>

@@ -53,7 +53,7 @@ function Contenido({ id }: { id: string }) {
       <h1 className="mt-4 break-words text-3xl">{foto.titulo}</h1>
       <p className="mt-1 text-gris">{ESTADOS[estado]}, código {foto.codigo}, enviada por {foto.aportante}</p>
       {imagen ? (
-        <a href={imagen} target="_blank" rel="noreferrer" className="mt-5 block bg-lomo" aria-label="Abrir la imagen en tamaño completo">
+        <a href={imagen} target="_blank" rel="noreferrer" className="mt-5 block overflow-hidden rounded-xl bg-hoja" aria-label="Abrir la imagen en tamaño completo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={imagen} alt={foto.titulo} className="mx-auto max-h-[70dvh] object-contain" />
         </a>

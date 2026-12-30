@@ -22,7 +22,7 @@ export function VistaPerfilPublico() {
   if (datos === undefined) return <Espera />;
   if (!datos) return <NoEncontrada />;
   const { perfil, resultado } = datos;
-  const estilo = "rounded-xl border border-trazo px-5 py-3 font-semibold text-trazo hover:bg-trazo hover:text-hoja";
+  const estilo = "rounded-full border border-trazo px-5 py-3 font-semibold text-trazo hover:bg-trazo hover:text-hoja";
   return (
     <div className="mx-auto max-w-[86rem] px-4 pt-10 sm:px-6">
       <h1 className="break-words text-4xl sm:text-5xl">{perfil.nombre}</h1>

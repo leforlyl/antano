@@ -20,7 +20,7 @@ export function MeGusta({ foto }: { foto: Foto }) {
     const { data } = await cliente().from("me_gusta").select("foto_id").eq("foto_id", foto.id).eq("usuario_id", sesion.id).maybeSingle();
     return Boolean(data);
   });
-  const estilo = `flex items-center gap-2 rounded-xl border border-trazo px-5 py-3 font-semibold ${marcada ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`;
+  const estilo = `flex items-center gap-2 rounded-full border border-trazo px-5 py-3 font-semibold ${marcada ? "bg-trazo text-hoja" : "text-trazo hover:bg-hoja"}`;
   const contenido = (
     <>
       <svg viewBox="0 0 24 24" className="size-5" fill={marcada ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" aria-hidden="true">

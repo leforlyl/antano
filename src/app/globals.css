@@ -1,49 +1,44 @@
 @import "tailwindcss";
 @source not "../../.claude";
 
-/* Un album de fotos: carton oscuro, copias con borde blanco y esquineros.
-   Lo que se lee o se llena va en ".reverso", el papel claro de atras de una foto. */
+/* Las fotos mandan: fondo blanco, interfaz callada y un solo color de acento.
+   Los formularios y datos van en ".reverso", un panel gris muy claro. */
 @theme {
-  --color-fondo: #221f1c;
-  --color-hoja: #302c28;
-  --color-lomo: #161412;
-  --color-linea: #4a443e;
-  --color-tinta: #f3f0ea;
-  --color-gris: #c6bfb4;
-  --color-trazo: #f3f0ea;
-  --color-trazo-fuerte: #ffffff;
-  --color-acento: #a8d0da;
-  --color-acento-fuerte: #c6e3ea;
-  --color-aviso: #f2a08c;
-  --color-aviso-fuerte: #f8bfb1;
-  --color-copia: #f7f5f0;
-  --color-esquinero: #57504a;
+  --color-fondo: #ffffff;
+  --color-hoja: #f2f4f5;
+  --color-lomo: #131517;
+  --color-linea: #dde1e4;
+  --color-tinta: #15181a;
+  --color-gris: #596066;
+  --color-trazo: #15181a;
+  --color-trazo-fuerte: #363c41;
+  --color-acento: #0d6078;
+  --color-acento-fuerte: #094a5d;
+  --color-celeste: #b5dbe5;
+  --color-aviso: #b0301b;
+  --color-aviso-fuerte: #852413;
+  --color-copia: #ffffff;
   --font-sans: var(--fuente-texto), system-ui, sans-serif;
-  --font-mano: var(--fuente-mano), cursive;
   --text-3xl--line-height: 1.12;
   --text-4xl--line-height: 1.08;
-  --text-5xl--line-height: 1.05;
+  --text-5xl--line-height: 1.04;
+  --radius-xl: 12px;
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-padding-top: 6rem;
   }
   body {
     overflow-x: clip;
-    /* Luz de lampara sobre el carton, con un poco de grano. */
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .88 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)'/%3E%3C/svg%3E"),
-      radial-gradient(70rem 48rem at 72% 8rem, #4e4338 0%, #38302a 42%, transparent 100%) no-repeat,
-      var(--color-fondo);
+    background: var(--color-fondo);
     color: var(--color-tinta);
   }
   h1,
   h2 {
-    font-weight: 750;
-    font-stretch: 112%;
-    letter-spacing: -0.025em;
+    font-weight: 680;
+    letter-spacing: -0.035em;
     text-wrap: balance;
   }
   :focus-visible {
@@ -54,180 +49,157 @@
   select {
     cursor: pointer;
   }
+  /* La respuesta llega al presionar, no al soltar. */
+  button,
+  summary,
+  a.rounded-full {
+    transition: scale 0.18s ease-out, background-color 0.15s;
+  }
+  :is(button, summary, a.rounded-full):active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 0.06s;
+  }
 }
 
 @layer components {
   .reverso {
-    color-scheme: light;
-    --color-fondo: #eeedea;
+    --color-fondo: #f2f4f5;
     --color-hoja: #ffffff;
-    --color-linea: #cbc8c1;
-    --color-tinta: #221f1c;
-    --color-gris: #5b564f;
-    --color-trazo: #221f1c;
-    --color-trazo-fuerte: #46403a;
-    --color-acento: #1f5f70;
-    --color-acento-fuerte: #17495a;
-    --color-aviso: #a3311d;
-    --color-aviso-fuerte: #7f2415;
     background: var(--color-fondo);
-    color: var(--color-tinta);
-    border-radius: 14px;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -12px rgb(0 0 0 / 0.55);
+    border-radius: 22px;
   }
 
-  /* Copia fotografica: borde blanco. */
+  /* Material translucido para lo que flota sobre el contenido. */
+  .vidrio {
+    background: rgb(255 255 255 / 0.72);
+    backdrop-filter: blur(22px) saturate(180%);
+  }
+
   .copia {
     position: relative;
     display: block;
-    padding: var(--borde, 6px);
-    background: var(--color-copia);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 28px -8px rgb(0 0 0 / 0.6);
-  }
-  /* Cuatro esquineros que la sujetan al carton. */
-  .pegada::after {
-    --e: var(--esquina, 18px);
-    --c: var(--color-esquinero) 50%, transparent 50.5%;
-    content: "";
-    position: absolute;
-    inset: -4px;
-    pointer-events: none;
-    background:
-      linear-gradient(135deg, var(--c)) 0 0,
-      linear-gradient(225deg, var(--c)) 100% 0,
-      linear-gradient(45deg, var(--c)) 0 100%,
-      linear-gradient(315deg, var(--c)) 100% 100%;
-    background-size: var(--e) var(--e);
-    background-repeat: no-repeat;
-  }
-  /* Album: otra copia asoma debajo. */
-  a:has(> .pila) {
-    isolation: isolate;
-  }
-  .pila::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    rotate: 2.5deg;
-    background: #d9d5cd;
-    box-shadow: 0 2px 4px rgb(0 0 0 / 0.5);
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--color-linea);
   }
 
-  /* Pegadas a mano: cada una un poco chueca. Al apuntarla, se endereza. */
-  .chuecas .copia {
-    rotate: -0.7deg;
-    transition: rotate 0.3s, translate 0.3s, box-shadow 0.3s;
-  }
-  .chuecas > li:nth-child(3n + 2) .copia {
-    rotate: 0.9deg;
-  }
-  .chuecas > li:nth-child(5n + 3) .copia {
-    rotate: -0.3deg;
-  }
-  .chuecas > li:nth-child(7n + 4) .copia {
-    rotate: 1.2deg;
-  }
-  .chuecas a:is(:hover, :focus-visible) .copia {
-    rotate: 0deg;
-    translate: 0 -6px;
-    box-shadow: 0 2px 4px rgb(0 0 0 / 0.4), 0 28px 44px -10px rgb(0 0 0 / 0.75);
-  }
-
-  /* Monton de fotos de la portada. */
-  .pila-fotos {
-    container-type: size;
-    position: relative;
-    height: min(94vw, 30rem);
+  /* Portada: una foto al centro y las vecinas a los lados. */
+  .viaje {
+    --ancho: min(82vw, 47rem, 66dvh);
+    display: grid;
+    justify-content: center;
+    grid-template-columns: var(--ancho);
+    cursor: grab;
     touch-action: pan-y;
     user-select: none;
   }
-  .pila-fotos > .copia {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: min(90cqw, 90cqh * var(--razon));
-    height: fit-content;
-    aspect-ratio: var(--razon);
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+  .viaje:active {
+    cursor: grabbing;
   }
-
-  /* Decadas: franjas a todo el ancho; la que se apunta se abre. */
-  .tira {
-    display: flex;
-    gap: 0.5rem;
-    height: 23rem;
-    overflow-x: auto;
-    padding-inline: 1rem;
-    scroll-padding-inline: 1rem;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .viaje > li {
+    grid-area: 1 / 1;
+    aspect-ratio: 4 / 5;
+    will-change: transform;
   }
-  .tira > li {
-    flex: 0 0 66%;
-    scroll-snap-align: start;
-  }
-  .tira a {
+  .viaje a {
     position: relative;
     display: block;
     height: 100%;
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 22px;
+    background: var(--color-linea);
   }
-  .tira a:focus-visible {
-    outline-offset: -5px;
-  }
-  .tira a::after {
-    content: "";
+  .etiqueta {
     position: absolute;
-    inset: 40% 0 0;
-    background: linear-gradient(transparent, rgb(0 0 0 / 0.8));
+    bottom: 1rem;
+    left: 50%;
+    translate: -50% 0;
+    padding: 0.6rem 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.8);
+    backdrop-filter: blur(18px) saturate(180%);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tira-minis {
+    display: flex;
+    gap: 5px;
+    padding: 10px 14px;
+    border-radius: 20px;
+    background: var(--color-hoja);
+    cursor: ew-resize;
+    touch-action: none;
+    user-select: none;
+  }
+  .tira-minis > span {
+    position: relative;
+    width: clamp(1rem, 6.6vw, 2.75rem);
+    height: 2.75rem;
+    overflow: hidden;
+    border-radius: 7px;
+  }
+
+  /* Fila de fotos que sigue mas alla del borde. */
+  .estante {
+    --orilla: max(1rem, (100vw - 86rem) / 2 + 1.5rem);
+    overflow-x: auto;
+    padding-inline: var(--orilla);
+    scroll-padding-inline: var(--orilla);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .estante > ul {
+    display: flex;
+    gap: 1rem;
+    width: max-content;
+  }
+  .estante li {
+    --alto: 17rem;
+    width: calc(var(--alto) * clamp(0.7, var(--razon), 1.7));
+    scroll-snap-align: start;
+  }
+  .estante li img {
+    height: var(--alto);
   }
 }
-@media (min-width: 64rem) {
-  .pila-fotos {
-    height: clamp(19rem, 62vh, 38rem);
+@media (hover: hover) {
+  a .copia img {
+    transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
-  .tira {
-    height: 32rem;
-    overflow: hidden;
-    padding-inline: 0.5rem;
+  a:is(:hover, :focus-visible) .copia img {
+    scale: 1.025;
   }
-  .tira > li {
-    flex: 1 1 0;
-    min-width: 0;
-    transition: flex-grow 0.55s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@media (min-width: 40rem) {
+  .viaje > li {
+    aspect-ratio: 16 / 10;
   }
-  .tira > li:is(:hover, :focus-within),
-  .tira:not(:hover, :focus-within) > li:nth-child(6) {
-    flex-grow: 5;
+  .viaje a {
+    border-radius: 28px;
   }
-  .tira .cantidad {
-    opacity: 0;
-    transition: opacity 0.3s;
+  .estante > ul {
+    gap: 1.25rem;
   }
-  .tira > li:is(:hover, :focus-within) .cantidad,
-  .tira:not(:hover, :focus-within) > li:nth-child(6) .cantidad {
-    opacity: 1;
+  .estante li {
+    --alto: 23rem;
   }
 }
 
-/* Al abrir una foto, la copia crece hasta su ficha. */
+/* Al abrir una foto, crece hasta su ficha. */
 ::view-transition-group(.foto) {
-  animation-duration: 0.45s;
-  animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
-}
-@media (min-width: 40rem) {
-  .copia {
-    --borde: 9px;
-    --esquina: 28px;
-  }
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .chuecas .copia,
-  .pila-fotos > .copia,
-  .tira > li {
+  a .copia img,
+  button,
+  summary,
+  a.rounded-full {
     transition: none;
+  }
+  a:is(:hover, :focus-visible) .copia img,
+  :is(button, summary, a.rounded-full):active:not(:disabled) {
+    scale: 1;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -235,27 +207,28 @@
     animation: none !important;
   }
 }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .vidrio,
+  .etiqueta {
+    background: #ffffff;
+    backdrop-filter: none;
+  }
+  .vidrio {
+    border: 1px solid var(--color-gris);
+  }
+}
 
 /* Galeria: dos columnas en celular; filas ajustadas sin recortar desde tableta. */
 .galeria {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.75rem 1rem;
-}
-@media (max-width: 39.99rem) {
-  /* Portada: una grande y dos chicas, como en una hoja de album. */
-  .galeria.suelta > li:nth-child(3n + 1) {
-    grid-column: 1 / -1;
-  }
-  .galeria.suelta > li:nth-child(3n + 1) img {
-    aspect-ratio: 3 / 2;
-  }
+  gap: 1.5rem 0.75rem;
 }
 @media (min-width: 40rem) {
   .galeria {
     display: flex;
     flex-wrap: wrap;
-    gap: 2.75rem 1.75rem;
+    gap: 2.25rem 1.25rem;
   }
   .galeria > li {
     flex: var(--razon) 1 calc(var(--razon) * 16rem);
@@ -273,21 +246,23 @@ dialog.visor::backdrop {
   background: var(--color-lomo);
 }
 
-/* Mapa: cada foto es una copia chica con marco de papel. */
+/* Mapa: cada foto es una miniatura con borde blanco. */
 .marca-foto {
   position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  padding: 4px;
+  padding: 3px;
+  border-radius: 12px;
   background: var(--color-copia);
-  box-shadow: 0 1px 6px rgb(0 0 0 / 0.6);
+  box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
 }
 .leaflet-container .leaflet-marker-pane .marca-foto img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: 9px;
 }
 .marca-foto > span {
   position: absolute;
@@ -297,7 +272,7 @@ dialog.visor::backdrop {
   padding: 0 0.375rem;
   border: 2px solid var(--color-copia);
   border-radius: 999px;
-  background: #1f5f70;
+  background: var(--color-acento);
   color: #ffffff;
   font: 600 0.8125rem/1.375rem var(--font-sans);
   text-align: center;
@@ -311,5 +286,5 @@ dialog.visor::backdrop {
   height: 44px;
   line-height: 44px;
   background: #ffffff;
-  color: #221f1c;
+  color: var(--color-tinta);
 }

@@ -15,7 +15,7 @@ function Logo() {
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Antaño, ir al inicio">
       <svg viewBox="0 0 40 40" className="size-9" aria-hidden="true">
-        <rect width="40" height="40" rx="10" fill="var(--color-acento)" />
+        <rect width="40" height="40" rx="10" fill="#6b3a26" />
         <path d="M12.500 29.500c.6-4 .7-8 .3-12.500M13 22.500c1.800-3.600 4.200-5.600 7-5.400 4.500.3 4.700 5.500 4.900 12.200M13.800 12.300c2-2.800 4.300-2.700 6.300-1.500s4 1.300 5.900-1.200" transform="translate(.6 -.4)" fill="none" stroke="#fff" strokeWidth="3.200" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       <span className="font-titulo text-2xl font-semibold tracking-[-0.025em]">Antaño</span>

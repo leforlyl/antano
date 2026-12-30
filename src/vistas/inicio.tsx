@@ -37,6 +37,18 @@ export function VistaInicio({ inicial }: { inicial: Inicio }) {
       )}
       {recientes.total > 0 && <>
 
+      <Estante id="recientes" titulo="Fotos recientes" enlace={<Link href="/explorar" className={verTodo}>Ver todas las fotos</Link>}>
+        <Galeria fotos={recientes.fotos.slice(0, 10)} fila />
+      </Estante>
+
+      {albumes.length > 0 && (
+        <section className="mx-auto mt-24 max-w-[86rem] px-4 sm:mt-32 sm:px-6" aria-labelledby="albumes">
+          <h2 id="albumes" className="text-3xl sm:text-5xl">Álbumes</h2>
+          <p className="mb-6 mt-2 sm:mb-8"><Link href="/albumes" className={verTodo}>Ver todos los álbumes</Link></p>
+          <ListaAlbumes albumes={albumes.slice(0, 3)} />
+        </section>
+      )}
+
       <Estante id="decadas" titulo="Elige una década" enlace={<Link href="/explorar?orden=antiguas" className={verTodo}>Ver desde la más antigua</Link>}>
         <ul>
           {decadas.map(({ decada, cantidad, imagen }) => (
@@ -50,18 +62,6 @@ export function VistaInicio({ inicial }: { inicial: Inicio }) {
           ))}
         </ul>
       </Estante>
-
-      <Estante id="recientes" titulo="Fotos recientes" enlace={<Link href="/explorar" className={verTodo}>Ver todas las fotos</Link>}>
-        <Galeria fotos={recientes.fotos.slice(0, 10)} fila />
-      </Estante>
-
-      {albumes.length > 0 && (
-        <section className="mx-auto mt-24 max-w-[86rem] px-4 sm:mt-32 sm:px-6" aria-labelledby="albumes">
-          <h2 id="albumes" className="text-3xl sm:text-5xl">Álbumes</h2>
-          <p className="mb-6 mt-2 sm:mb-8"><Link href="/albumes" className={verTodo}>Ver todos los álbumes</Link></p>
-          <ListaAlbumes albumes={albumes.slice(0, 3)} />
-        </section>
-      )}
 
       {conectado && (
         <section className="mx-auto mt-24 max-w-[86rem] px-4 sm:mt-32 sm:px-6" aria-labelledby="juego">

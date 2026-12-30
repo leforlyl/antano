@@ -85,62 +85,67 @@
     background: var(--color-linea);
   }
 
-  /* Portada: una foto al centro y las vecinas a los lados. */
-  .viaje {
-    --ancho: min(82vw, 47rem, 66dvh);
+  /* Portada: carrusel de lado a lado. Detras va la misma foto, desenfocada y en penumbra. */
+  .portada {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--color-lomo);
+    color: #ffffff;
+  }
+  .portada :focus-visible {
+    outline-color: #ffffff;
+  }
+  .portada-fondos {
+    position: absolute;
+    inset: -3rem;
+    z-index: -1;
+  }
+  .portada-fondos > span {
+    position: absolute;
+    inset: 0;
+    filter: blur(26px) sepia(0.55);
+    will-change: opacity;
+  }
+  .portada-fondos::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(38 22 14 / 0.66);
+  }
+  .laminas {
     display: grid;
-    justify-content: center;
-    grid-template-columns: var(--ancho);
     cursor: grab;
     touch-action: pan-y;
     user-select: none;
   }
-  .viaje:active {
+  .laminas:active {
     cursor: grabbing;
   }
-  .viaje > li {
+  .laminas > li {
     grid-area: 1 / 1;
-    aspect-ratio: 4 / 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+    min-width: 0;
+    padding: 1.5rem 1.25rem 0.75rem;
     will-change: transform;
   }
-  .viaje a {
-    position: relative;
-    display: block;
-    height: 100%;
-    /* Copia de papel: margen blanco, mas ancho abajo, con la fecha impresa. */
-    border: 10px solid #fffefb;
-    border-bottom-width: 2.9rem;
-    border-radius: 5px;
+  /* Copia de papel, con margen blanco. */
+  .impresa {
+    --alto: min(17rem, 36dvh);
+    flex-shrink: 0;
+    width: min(100%, var(--razon) * var(--alto));
+    border: 9px solid #fffefb;
+    border-radius: 4px;
     background: var(--color-linea);
-    box-shadow: 0 1px 2px rgb(70 42 22 / 0.2), 0 16px 40px rgb(70 42 22 / 0.16);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.4);
   }
-  .etiqueta {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    translate: -50% 0;
-    line-height: 2.9rem;
-    color: var(--color-tinta);
-    font-family: var(--font-titulo);
-    font-weight: 500;
-    white-space: nowrap;
-  }
-  .tira-minis {
-    display: flex;
-    gap: 5px;
-    padding: 10px 14px;
-    border-radius: 20px;
-    background: var(--color-hoja);
-    cursor: ew-resize;
-    touch-action: none;
-    user-select: none;
-  }
-  .tira-minis > span {
-    position: relative;
-    width: clamp(1rem, 6.6vw, 2.75rem);
-    height: 2.75rem;
-    overflow: hidden;
-    border-radius: 7px;
+  .impresa img {
+    width: 100%;
+    height: auto;
   }
 
   /* Fila de fotos que sigue mas alla del borde. */
@@ -175,22 +180,27 @@
   }
 }
 @media (min-width: 40rem) {
-  .viaje > li {
-    aspect-ratio: 16 / 10;
-  }
-  .viaje a {
-    border-width: 14px;
-    border-bottom-width: 3.4rem;
-  }
-  .etiqueta {
-    line-height: 3.4rem;
-    font-size: 1.125rem;
+  .estante {
+    --orilla: max(1.5rem, (100vw - 86rem) / 2 + 1.5rem);
   }
   .estante > ul {
     gap: 1.25rem;
   }
   .estante li {
     --alto: 23rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .laminas > li {
+    flex-direction: row;
+    gap: 4rem;
+    padding: 1.75rem 6rem 1rem;
+  }
+  .impresa {
+    --alto: min(25rem, 46dvh);
+    max-width: 55%;
+    border-width: 13px;
   }
 }
 

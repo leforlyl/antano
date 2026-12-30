@@ -5,8 +5,8 @@ import Link from "next/link";
 import { Buscador } from "@/componentes/buscador";
 import { Galeria } from "@/componentes/galeria";
 import { Estante } from "@/componentes/estante";
-import { ListaAlbumes } from "@/componentes/tarjeta-album";
-import { Viaje } from "@/componentes/viaje";
+import { Portada } from "@/componentes/portada";
+import { ListaAlbumes, textoFotos } from "@/componentes/tarjeta-album";
 import { useCarga } from "@/lib/carga";
 import { leerInicio, type Inicio } from "@/lib/lecturas";
 import { conectado } from "@/lib/supabase/config";
@@ -16,23 +16,19 @@ const verTodo = "inline-block py-1.5 text-lg font-medium text-acento underline-o
 export function VistaInicio({ inicial }: { inicial: Inicio }) {
   const { datos = inicial } = useCarga("inicio", leerInicio, inicial);
   const { recientes, resumen: { ciudades, decadas }, albumes } = datos;
-  const entrada = (
-    <>
-      <p className="mx-auto mt-4 max-w-3xl text-balance text-lg text-gris sm:text-xl">
-        Busca cómo era tu ciudad, o comparte las fotos antiguas que guardas en casa.
-      </p>
-      <div className="mt-5 flex justify-center"><Buscador /></div>
-    </>
-  );
+  // Las mas nuevas, una por ciudad, para que la portada recorra el pais.
+  const portada = recientes.fotos.filter((foto, i, todas) => todas.findIndex((otra) => otra.ciudad === foto.ciudad) === i).slice(0, 5);
 
   return (
     <>
-      {decadas.length > 0 ? <Viaje key={decadas.map((d) => d.decada).join()} decadas={decadas}>{entrada}</Viaje> : (
-        <section className="mx-auto max-w-[86rem] px-4 pt-12 text-center sm:px-6">
-          <h1 className="text-[clamp(2.75rem,7.2vw,6rem)] leading-none tracking-[-0.035em]">Así era Chile</h1>
-          {entrada}
-        </section>
-      )}
+      {portada.length > 0 && <Portada key={portada.map((foto) => foto.id).join()} fotos={portada} />}
+      <section className="mx-auto max-w-[86rem] px-4 pt-9 text-center sm:px-6 sm:pt-12" aria-label="Buscar en el archivo">
+        {portada.length === 0 && <h1 className="mb-4 text-[clamp(2.9rem,6.4vw,5.5rem)] leading-none">Así era Chile</h1>}
+        <p className="mx-auto max-w-3xl text-balance text-lg text-gris sm:text-xl">
+          Busca cómo era tu ciudad, o comparte las fotos antiguas que guardas en casa.
+        </p>
+        <div className="mt-5 flex justify-center"><Buscador /></div>
+      </section>
 
       {recientes.total === 0 && (
         <p className="mx-auto mt-12 max-w-[86rem] px-4 text-lg text-gris sm:px-6">
@@ -40,6 +36,20 @@ export function VistaInicio({ inicial }: { inicial: Inicio }) {
         </p>
       )}
       {recientes.total > 0 && <>
+
+      <Estante id="decadas" titulo="Elige una década" enlace={<Link href="/explorar?orden=antiguas" className={verTodo}>Ver desde la más antigua</Link>}>
+        <ul>
+          {decadas.map(({ decada, cantidad, imagen }) => (
+            <li key={decada} style={{ "--alto": "14rem", "--razon": 0.82 } as React.CSSProperties}>
+              <Link href={`/explorar?decada=${decada}`} className="group block">
+                <span className="copia h-(--alto)"><Image src={imagen} alt="" fill sizes="200px" className="object-cover" /></span>
+                <span className="mt-3 block font-titulo text-2xl font-semibold tracking-[-0.02em]">{decada}</span>
+                <span className="block text-sm text-gris">{textoFotos(cantidad)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Estante>
 
       <Estante id="recientes" titulo="Fotos recientes" enlace={<Link href="/explorar" className={verTodo}>Ver todas las fotos</Link>}>
         <Galeria fotos={recientes.fotos.slice(0, 10)} fila />
